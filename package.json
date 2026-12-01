@@ -1,0 +1,8 @@
+{
+  "name": "search-map-web",
+  "private": true,
+  "description": "Geometry simplification and the static build step for the map.",
+  "devDependencies": {
+    "mapshaper": "0.8.2"
+  }
+}

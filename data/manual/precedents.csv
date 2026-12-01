@@ -1,0 +1,10 @@
+name,city,county,state,type,launch_year,lat,lon,source_url,verification
+Trilith,Fayetteville,Fayette County,GA,master-planned community,,,,,unverified: geocode and launch year pending
+Nexton,Summerville,Berkeley County,SC,master-planned community,,,,,unverified: geocode and launch year pending
+Palmetto Bluff,Bluffton,Beaufort County,SC,luxury resort community,,,,,unverified: geocode and launch year pending
+Kiawah River,Johns Island,Charleston County,SC,luxury community,,,,,unverified: geocode and launch year pending
+Latitude Margaritaville Hilton Head,Hardeeville,Jasper County,SC,active-adult community,,,,,unverified: geocode and launch year pending
+Heron Pointe,Hardeeville,Jasper County,SC,master-planned community,,,,,unverified: geocode and launch year pending
+The Bower,Hardeeville,Jasper County,SC,master-planned community,,,,,unverified: geocode and launch year pending
+Verdae,Greenville,Greenville County,SC,master-planned community,,,,,unverified: geocode and launch year pending
+The Cliffs (one row per community),,,SC,luxury club community,,,,,unverified: list the individual communities in Upstate SC and western NC before use

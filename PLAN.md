@@ -1,6 +1,6 @@
 # Southeast Search-Area Map: Build Plan
 
-*Draft, December 1, 2026. Awaiting approval before any large download.*
+*December 1, 2026. Approved; Phase 0 complete (see `reports/phase-0.md`). Source details now live in `docs/DATA_SOURCES.md`.*
 
 ## What this builds
 A screening system for single-family land in Georgia, South Carolina and North Carolina, with South Carolina first. An area becomes a search zone only where three gates overlap: demand, supply gap and buildable. Zones are then scored under two lenses: growth edge (volume, sold to builders) and luxury (margin, sold to end buyers). The output is an interactive map in two forms: a local dev app, and a self-contained bundle that runs as a claude.ai artifact.
@@ -72,8 +72,8 @@ Income brackets: ACS table B19001 has bracket edges at $75K, $100K, $150K and $2
 | Source | Location found | Status |
 |---|---|---|
 | ACS 5-year 2020–2024, tables | `https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19001.dat` (one file per table, all geographies, estimates and margins, no key needed) | Verified: B11001, B19001 and B25075 present; pipe-delimited with `GEO_ID` and `_E`/`_M` columns |
-| ACS 5-year 2016–2020 | `https://www2.census.gov/programs-surveys/acs/summary_file/2020/data/5_year_by_state/` (older sequence-based format; no table-based files for 2020) | Folder verified; parser for sequence files needed |
-| Census API | `api.census.gov` | Reachable. County queries work without a key; **tract queries are refused without one** (redirect to `missing_key.html`). The bulk files above avoid the key. |
+| ACS 5-year 2016–2020 | `https://www2.census.gov/programs-surveys/acs/summary_file/2020/prototype/5YRData/acsdt5y2020-<table>.dat` (same table layout, in Census's "prototype" folder) | Verified and downloaded in Phase 0 |
+| Census API | `api.census.gov` | Refuses every request without a key from this workspace (Phase 0 found county queries are refused too). Not used: the bulk files cover both windows. |
 | ACS 5-year 2021–2025 | Not on the API yet (404) | Release expected this month; see question 3 |
 | TIGER/Line | `https://www2.census.gov/geo/tiger/TIGER2025/` and `TIGER2024/` | Verified folder; layer contents to check in Phase 0 |
 | Population estimates, vintage 2025 | `https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv` | Verified |
@@ -88,11 +88,11 @@ Income brackets: ACS table B19001 has bracket edges at $75K, $100K, $150K and $2
 | Zillow ZHVI, ZIP top tier | `https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.67_1.0_sm_sa_month.csv` | Verified |
 | CDFI Fund, OZ 1.0 | `https://www.cdfifund.gov/opportunity-zones` | Page verified |
 | MapLibre GL JS | `https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js` | Verified; will pin the newest stable release on cdnjs at least two weeks old |
-| **Redfin Data Center** | `redfin-public-data.s3.us-west-2.amazonaws.com/redfin_market_tracker/...` | **Blocked**: the bucket returns "Access Denied" (from Redfin's side, not our network). Need the current download location. |
-| **FEMA National Risk Index** | `hazards.fema.gov/nri/...` | **Blocked**: connection reset by FEMA's site. Will retry; fallback is the NRI on FEMA's ArcGIS hub. |
+| **Redfin Data Center** | `redfin-public-data.s3.us-west-2.amazonaws.com/redfin_market_tracker/...` | **Hand download** (decided Dec 1): Redfin's server refuses scripts. |
+| **FEMA National Risk Index** | Standalone site retired; now inside FEMA's Resilience Analysis and Planning Tool (RAPT) | **Hand download** (Phase 0 finding). |
 | FEMA NFHL | `msc.fema.gov` / `hazards.fema.gov` | Not yet checked (Phase 2) |
 | PAD-US, EPA water service areas, 3DEP | `sciencebase.gov`, EPA | Not yet checked (Phase 2) |
-| NHGIS crosswalk | Requires a free IPUMS account | Likely not needed: 2016–2020 ACS was the first 5-year release on 2020 tracts. Will confirm from Census documentation. |
+| NHGIS crosswalk | Requires a free IPUMS account | **Not needed:** Phase 0 confirmed both ACS windows have identical 2020 tract GEOIDs (6,791 in GA, NC and SC). |
 
 ## Risks
 1. **No durable home for the repo yet.** The workspace is reclaimed after inactivity.
@@ -105,9 +105,9 @@ Income brackets: ACS table B19001 has bracket edges at $75K, $100K, $150K and $2
 8. **Artifact size.** About 4,500 tracts in scope plus basemap layers have to fit under 15 MB. Plan: mapshaper simplification, coordinate quantization, geometry shipped once with attributes in a separate file.
 9. **Permit data lag and jurisdiction mismatch**, **developmental tract HPI**, **ACS margins of error** and **ZIP-to-tract interpolation**: stated in the methods doc and in the app.
 
-## Questions that block Phase 0
-1. **Repo:** a separate private GitHub repo with a neutral name (for example `search-map`). It must be created on GitHub and added to this session. Without it, the work disappears when this workspace is reclaimed.
-2. **Redfin:** do you, or does someone on the team, know a working Redfin Data Center download? If not, I'll pull it once from a browser download that you upload.
+## Questions that blocked Phase 0 (resolved)
+1. **Repo:** resolved: private repo `search-map`.
+2. **Redfin:** resolved: hand download from a browser.
 
 ## Questions that can wait until Phase 1 or 2
 3. **Growth window:** keep 2016–2020 vs. 2020–2024, or wait for 2021–2025 and compare it with 2016–2020 (non-overlapping, and current)? Recommendation: build on 2020–2024 now and switch when 2021–2025 is out.
