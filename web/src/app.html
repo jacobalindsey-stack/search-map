@@ -1,0 +1,505 @@
+<title>Southeast Search Map</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE work: a screening tool for a development team
+   IDEA a planning office's land-search sheet: ruled county table, a big map, verdicts in the margin
+   PICTURE the three-state county map, shaded by score, gate outlines on top
+   COLOUR stone ground, black ink, brick for the strongest signal, white panels; night is #171513
+   TYPE Schibsted Grotesk throughout, heavy for titles and figures
+   LAYOUT laptop: map left, ruled panel right; phone: map first, panel below */
+/*MAPLIBRE_CSS*/
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#ece7e1);
+--muted:light-dark(#5b554e,#a89f95);--rule:light-dark(#d2ccc4,#3a3530);--brick:light-dark(#c8371e,#ec6a4f);
+--water:light-dark(#cfd9dd,#0f171a);--land:light-dark(#dcd7cf,#28241f);--nodata:light-dark(#c9c5bf,#3b3632);
+--r0:light-dark(#f3eee7,#2f2a26);--r1:light-dark(#ead0c0,#57392f);--r2:light-dark(#e0a68e,#87473a);--r3:light-dark(#d4704f,#bb5440);--r4:light-dark(#b2301a,#f0765c);
+--pass:light-dark(#141210,#f3eee7);--focus:light-dark(#1d4ed8,#93b4ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px max(2vw,16px,env(safe-area-inset-left,0px)) 10px;padding-right:max(2vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+.mapside{position:relative;min-height:0}
+.mapwrap{position:absolute;inset:0}
+#map{position:absolute;inset:0;background:var(--water)}
+.panel{background:var(--panel);border-left:1px solid var(--rule);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--panel);z-index:2}
+.tabs button{flex:1;border:0;background:none;padding:12px 6px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brick)}
+.tabs button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.body{overflow:auto;padding:16px 18px 28px}
+.ctl{position:absolute;left:12px;top:12px;width:min(300px,calc(100% - 24px));background:var(--panel);border:1px solid var(--rule);padding:12px;display:grid;gap:10px;z-index:3}
+.ctl label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--rule);background:var(--panel);font-size:16px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);padding:5px 9px;font-size:13px;cursor:pointer;user-select:none}
+.chip input{margin:0;accent-color:var(--brick)}
+.chip.off{opacity:.5;cursor:not-allowed}
+.sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--pass)}
+.sw.s{border-top:2px dashed var(--brick)}.sw.b{border-top:4px solid var(--pass)}
+.legend{display:grid;gap:4px;font-size:13px}
+.ramp{display:grid;grid-template-columns:repeat(5,1fr);height:10px;border:1px solid var(--rule)}
+.ramp i:nth-child(1){background:var(--r0)}.ramp i:nth-child(2){background:var(--r1)}.ramp i:nth-child(3){background:var(--r2)}.ramp i:nth-child(4){background:var(--r3)}.ramp i:nth-child(5){background:var(--r4)}
+.ends{display:flex;justify-content:space-between;color:var(--muted)}
+.venn{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
+.venn svg{width:118px;height:84px}
+.venn circle{fill:none;stroke-width:1.5}
+.venn .hit{cursor:pointer}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.vrow button{all:unset;cursor:pointer;color:var(--muted)}
+.vrow button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--rule);padding:6px 9px;font-size:13px;z-index:4;white-space:nowrap}
+.place{font-size:12px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none;white-space:nowrap}
+.place::before{content:"";display:inline-block;width:5px;height:5px;background:var(--ink);border-radius:50%;margin-right:4px;vertical-align:1px}
+h2{font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
+h3{font-size:15px;margin:20px 0 8px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:12px 0}
+.figs div{background:var(--panel);padding:8px 10px}
+.figs b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:12px;color:var(--muted)}
+.gate{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--rule);font-size:14px}
+.gate b{font-weight:700}
+.tag{font-size:12px;font-weight:700;padding:1px 7px;border:1.5px solid currentColor;white-space:nowrap;align-self:start}
+.tag.y{color:var(--ink)}.tag.n{color:var(--brick)}.tag.na{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--brick) 7%,transparent)}
+tr.sel{background:color-mix(in srgb,var(--brick) 12%,transparent)}
+.scroll{overflow-x:auto}
+.flag{color:var(--brick);font-weight:700}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filters .wide{grid-column:1/-1}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:7px 12px;font-weight:600;cursor:pointer;font-size:14px}
+.btn.ghost{background:none;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;align-items:center;margin:6px 0}
+.slider label{font-size:13.5px}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--brick);height:24px}
+.note{border-left:3px solid var(--brick);padding:6px 10px;margin:10px 0;font-size:13.5px;background:color-mix(in srgb,var(--brick) 6%,transparent)}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0}
+textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace}
+.empty{padding:24px 0;color:var(--muted)}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media(max-width:860px){
+.app{height:auto;display:block}
+.main{display:block}
+.mapwrap{position:relative;height:62svh;min-height:380px}
+.panel{border-left:0;border-top:1px solid var(--rule);display:block}
+.body{overflow:visible}
+.ctl{position:static;width:auto;border:0;border-bottom:1px solid var(--rule)}
+}
+@media(max-width:600px){.figs b{font-size:21px}table{font-size:13px}th,td{padding:6px 4px}.venn{grid-template-columns:100px 1fr}.venn svg{width:100px}}
+</style>
+
+<div class="app">
+<header>
+  <h1>Southeast Search Map</h1>
+  <span class="sub" id="sub">County screen, Georgia, South Carolina and North Carolina</span>
+</header>
+<div class="main">
+  <div class="mapside">
+    <div class="mapwrap"><div id="map" role="region" aria-label="Map of county scores"></div><div class="tip" id="tip" hidden></div></div>
+    <div class="ctl" id="ctl">
+      <div><label for="measure">Shade counties by</label><select id="measure"></select></div>
+      <div class="legend"><div class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ends"><span id="lgLo">Weaker</span><span id="lgHi">Stronger</span></div><div class="small muted" id="lgNote"></div></div>
+      <div>
+        <label>Outline counties that pass</label>
+        <div class="toggles">
+          <label class="chip"><input type="checkbox" id="gD" checked><span class="sw"></span>Demand</label>
+          <label class="chip"><input type="checkbox" id="gS" checked><span class="sw s"></span>Supply gap</label>
+          <label class="chip off" title="Buildable land arrives with the tract model (Phase 2)"><input type="checkbox" disabled>Buildable</label>
+        </div>
+      </div>
+      <div class="venn">
+        <svg viewBox="0 0 118 84" aria-label="Counties by gates passed">
+          <circle cx="44" cy="42" r="32" stroke="var(--pass)"/><circle cx="74" cy="42" r="32" stroke="var(--brick)" stroke-dasharray="4 3"/>
+          <text x="22" y="46" font-size="13" font-weight="700" fill="var(--ink)" id="vD" text-anchor="middle"></text>
+          <text x="59" y="46" font-size="15" font-weight="800" fill="var(--ink)" id="vDS" text-anchor="middle"></text>
+          <text x="96" y="46" font-size="13" font-weight="700" fill="var(--ink)" id="vS" text-anchor="middle"></text>
+        </svg>
+        <div class="vrow" id="vrow"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-rank" aria-selected="true">Ranking</button>
+      <button role="tab" id="t-county" aria-selected="false">County</button>
+      <button role="tab" id="t-tune" aria-selected="false">Weights</button>
+      <button role="tab" id="t-src" aria-selected="false">Sources</button>
+    </div>
+    <div class="body" id="body"><div class="empty">Loading data…</div></div>
+  </aside>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.1/maplibre-gl.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = v => v == null ? '–' : Math.round(v).toLocaleString('en-US');
+const fmt1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('en-US');
+const fmtP = v => v == null ? '–' : (v > 0 ? '+' : '') + fmt1(v) + '%';
+const fmtUSD = v => v == null ? '–' : '$' + Math.round(v).toLocaleString('en-US');
+const ord = n => { n = Math.round(n); const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+// Measure catalog. p: percentile key (within state); inv: lower raw value scores higher.
+const M = {
+  screen_score: {label: 'Screen score', group: 'Scores', fmt: fmt1, score: true, src: 'demand × 60% + supply gap × 40%, minus risk once available'},
+  demand_score: {label: 'Demand score', group: 'Scores', fmt: fmt1, score: true, src: 'Weighted mean of demand percentiles'},
+  supply_gap_score: {label: 'Supply gap score', group: 'Scores', fmt: fmt1, score: true, src: 'Mean of supply-gap percentiles'},
+  iq_hh_growth_abs: {label: 'Households earning $100K+, change', group: 'Demand', fmt: fmtN, src: 'ACS 5-year, 2016–2020 to 2020–2024 (nominal dollars)'},
+  pop_growth_pct: {label: 'Population growth, 2020–2025', group: 'Demand', fmt: fmtP, src: 'Census population estimates, vintage 2025'},
+  dom_mig_rate: {label: 'Net domestic migration, 2021–2025, % of 2020 population', group: 'Demand', fmt: fmtP, src: 'Census population estimates, vintage 2025'},
+  migrant_agi_ratio: {label: 'Income of movers in ÷ movers out', group: 'Demand', fmt: v => v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2) + '×', src: 'IRS county migration, 2019–2020 to 2023–2024 (average AGI per return)'},
+  hh_growth_pct: {label: 'Household growth', group: 'Demand', fmt: fmtP, src: 'ACS 5-year, 2016–2020 to 2020–2024'},
+  permits_per_new_hh: {label: 'Units permitted per new household', group: 'Supply gap', inv: true, fmt: v => v == null ? '–' : fmt1(v), src: 'Census permits 2021–2025 ÷ (population change 2020–2025 ÷ persons per household)'},
+  price_vs_income_gap: {label: 'Home price growth minus income growth', group: 'Supply gap', fmt: v => v == null ? '–' : fmt1(v) + ' pts', src: 'FHFA county index 2020–2025 vs. ACS median household income'},
+  months_of_supply: {label: 'Months of supply', group: 'Supply gap', inv: true, fmt: fmt1, src: 'Redfin county market tracker, trailing 12 months'},
+  nri_risk: {label: 'Natural hazard risk', group: 'Risk', inv: true, fmt: fmt1, src: 'FEMA National Risk Index'},
+};
+const CONTEXT = [
+  ['hpi_growth_pct', 'Home price index change, 2020–2025', fmtP],
+  ['income_growth_pct', 'Median household income change', fmtP],
+  ['med_income_2024', 'Median household income, 2020–2024', fmtUSD],
+  ['med_value_2024', 'Median owner home value, 2020–2024', fmtUSD],
+  ['age65_growth_pct', 'Residents 65 and over, change', fmtP],
+  ['in_agi_per_return', 'Average income, movers in (per tax return)', fmtUSD],
+  ['out_agi_per_return', 'Average income, movers out (per tax return)', fmtUSD],
+  ['permits_units', 'Units permitted, 2021–2025', fmtN],
+  ['est_new_hh', 'Estimated new households, 2020–2025', fmtN],
+  ['pop_2025', 'Population, 2025', fmtN],
+];
+const SUPPLY_TESTS = [['permits_per_new_hh', 'permits_per_new_hh_min_pctile'], ['price_vs_income_gap', 'price_vs_income_gap_min_pctile'], ['months_of_supply', 'months_supply_min_pctile']];
+
+let shown = 40, C = [], byId = {}, meta = {}, places = [], map, tab = 'rank', sel = null, measure = 'screen_score', vennFilter = null;
+let W = {}, G = {};
+const rankF = {state: '', metro: '', q: '', gatesOnly: false};
+
+function cssColor(v) { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; }
+
+// ---------- scoring (mirrors pipeline/score/county.py) ----------
+function wmean(c, weights) {
+  let s = 0, w = 0;
+  for (const [k, wt] of Object.entries(weights)) { const p = c['p_' + k]; if (p != null) { s += p * wt; w += wt; } }
+  return w > 0 ? s / w : null;
+}
+function rescore() {
+  const sw = W.screen;
+  for (const c of C) {
+    c.demand_score = wmean(c, W.demand);
+    c.supply_gap_score = wmean(c, W.supply);
+    const sg = c.supply_gap_score;
+    const base = (sw.demand * c.demand_score + sw.supply_gap * (sg ?? 0)) / (sw.demand + sw.supply_gap * (sg == null ? 0 : 1));
+    const risk = c.p_nri_risk;
+    c.risk_penalty = risk == null ? 0 : W.riskMax * (100 - risk) / 100;
+    c.screen_score = Math.max(0, base - c.risk_penalty);
+    const d = G.demand, pIq = c.p_iq_hh_growth_abs;
+    const iqOk = pIq != null && pIq >= d.iq_hh_growth_abs_min_pctile, hhOk = !d.hh_growth_must_be_positive || c.hh_growth_abs > 0;
+    c.gate_demand = iqOk && hhOk;
+    c.gate_demand_reason = c.gate_demand ? 'passes' : [iqOk ? null : `income-qualified household growth at the ${ord(pIq ?? 0)} percentile (needs ${d.iq_hh_growth_abs_min_pctile})`, hhOk ? null : 'households did not grow'].filter(Boolean).join('; ');
+    let passed = 0, avail = 0; const why = [];
+    for (const [k, t] of SUPPLY_TESTS) {
+      const p = c['p_' + k];
+      if (p == null) { why.push(`${M[k].label.toLowerCase()}: no data`); continue; }
+      avail++;
+      if (p >= G.supply_gap[t]) passed++; else why.push(`${M[k].label.toLowerCase()} at the ${ord(p)} percentile (needs ${G.supply_gap[t]})`);
+    }
+    const need = Math.min(avail, G.supply_gap.require_n_of_3);
+    c.gate_supply_gap = avail > 0 && passed >= need;
+    c.gate_supply_gap_reason = `passes ${passed} of ${avail} available tests` + (c.gate_supply_gap ? '' : ': ' + why.join('; '));
+    c.gates_passed = c.gate_demand && c.gate_supply_gap;
+  }
+  const sorted = [...C].sort((a, b) => b.screen_score - a.screen_score);
+  sorted.forEach((c, i) => c.rank_all = i + 1);
+  for (const st of ['GA', 'NC', 'SC']) sorted.filter(c => c.state === st).forEach((c, i) => c.rank_state = i + 1);
+}
+function resetWeights() {
+  const cs = meta.county_screen;
+  W = {demand: {...cs.demand_weights}, supply: {...cs.supply_gap_weights}, screen: {...cs.screen_weights}, riskMax: cs.risk_penalty_max};
+  G = JSON.parse(JSON.stringify(meta.gates));
+}
+
+// ---------- map ----------
+const RAMP = ['--r0', '--r1', '--r2', '--r3', '--r4'];
+function colors() { return {ramp: RAMP.map(cssColor), water: cssColor('--water'), land: cssColor('--land'), nodata: cssColor('--nodata'), ink: cssColor('--pass'), brick: cssColor('--brick'), rule: cssColor('--rule'), bg: cssColor('--bg')}; }
+function valueOf(c) { const m = M[measure]; return m.score ? c[measure] : c['p_' + measure]; }
+function fillExpr(K) { return ['case', ['==', ['coalesce', ['feature-state', 'v'], -1], -1], K.nodata, ['step', ['feature-state', 'v'], K.ramp[0], 20, K.ramp[1], 40, K.ramp[2], 60, K.ramp[3], 80, K.ramp[4]]]; }
+function paint() {
+  if (!map || !map.getSource('counties')) return;
+  for (const c of C) {
+    const v = valueOf(c);
+    const dim = vennFilter && vennKey(c) !== vennFilter;
+    map.setFeatureState({source: 'counties', id: c.id}, {v: v == null ? -1 : v, d: !!c.gate_demand, s: !!c.gate_supply_gap, dim, sel: sel === c.id});
+  }
+}
+function applyTheme() {
+  if (!map || !map.getLayer('bg')) return;
+  const K = colors();
+  map.setPaintProperty('bg', 'background-color', K.water);
+  map.setPaintProperty('land', 'fill-color', K.land);
+  map.setPaintProperty('fill', 'fill-color', fillExpr(K));
+  map.setPaintProperty('county-line', 'line-color', K.bg);
+  map.setPaintProperty('state-line', 'line-color', K.ink);
+  map.setPaintProperty('road-i', 'line-color', K.ink);
+  map.setPaintProperty('road-u', 'line-color', K.ink);
+  map.setPaintProperty('gate-d', 'line-color', K.ink);
+  map.setPaintProperty('gate-s', 'line-color', K.brick);
+  map.setPaintProperty('sel', 'line-color', K.brick);
+}
+function initMap(geo) {
+  const K = colors();
+  const fc = name => topojson.feature(geo, geo.objects[name]);
+  map = new maplibregl.Map({
+    container: 'map', attributionControl: {compact: true, customAttribution: 'U.S. Census Bureau boundaries'},
+    style: {version: 8, sources: {}, layers: [{id: 'bg', type: 'background', paint: {'background-color': K.water}}]},
+    bounds: [[-85.7, 30.3], [-75.3, 36.7]], fitBoundsOptions: {padding: window.matchMedia('(max-width:860px)').matches ? 10 : {top: 20, bottom: 20, right: 20, left: 330}}, dragRotate: false, pitchWithRotate: false, maxZoom: 11, minZoom: 4.5,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  map.on('load', () => {
+    map.addSource('states', {type: 'geojson', data: fc('states')});
+    map.addSource('counties', {type: 'geojson', data: fc('counties'), promoteId: 'id'});
+    map.addSource('roads', {type: 'geojson', data: fc('roads')});
+    map.addLayer({id: 'land', type: 'fill', source: 'states', paint: {'fill-color': K.land}});
+    map.addLayer({id: 'fill', type: 'fill', source: 'counties', paint: {'fill-color': fillExpr(K), 'fill-opacity': ['case', ['boolean', ['feature-state', 'dim'], false], 0.25, 1]}});
+    map.addLayer({id: 'county-line', type: 'line', source: 'counties', paint: {'line-color': K.bg, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.4, 9, 1.2]}});
+    map.addLayer({id: 'road-u', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'U'], minzoom: 6.5, paint: {'line-color': K.ink, 'line-opacity': 0.35, 'line-width': 0.7}});
+    map.addLayer({id: 'road-i', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'I'], paint: {'line-color': K.ink, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 9, 1.8]}});
+    map.addLayer({id: 'state-line', type: 'line', source: 'states', paint: {'line-color': K.ink, 'line-width': 1.4}});
+    map.addLayer({id: 'gate-d', type: 'line', source: 'counties', paint: {'line-color': K.ink, 'line-width': ['case', ['all', ['boolean', ['feature-state', 'd'], false], ['boolean', ['feature-state', 's'], false]], 2.6, 1.4], 'line-opacity': ['case', ['boolean', ['feature-state', 'd'], false], 1, 0]}});
+    map.addLayer({id: 'gate-s', type: 'line', source: 'counties', paint: {'line-color': K.brick, 'line-width': 1.6, 'line-dasharray': [2, 1.5], 'line-offset': ['interpolate', ['linear'], ['zoom'], 5, 1, 9, 2.5], 'line-opacity': ['case', ['boolean', ['feature-state', 's'], false], 1, 0]}});
+    map.addLayer({id: 'sel', type: 'line', source: 'counties', paint: {'line-color': K.brick, 'line-width': 4, 'line-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 1, 0]}});
+    paint(); gateVis(); addPlaces();
+    const tip = $('#tip');
+    map.on('mousemove', 'fill', e => {
+      const c = byId[e.features[0].id]; if (!c) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const m = M[measure], raw = c[measure];
+      tip.textContent = `${c.name}, ${c.state} · ${m.label}: ${m.fmt(raw)}`;
+      tip.style.left = Math.min(e.point.x + 14, map.getCanvas().clientWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.point.y + 14) + 'px'; tip.hidden = false;
+    });
+    map.on('mouseleave', 'fill', () => { tip.hidden = true; map.getCanvas().style.cursor = ''; });
+    map.on('click', 'fill', e => select(e.features[0].id, false));
+  });
+}
+function gateVis() {
+  if (!map || !map.getLayer('gate-d')) return;
+  map.setLayoutProperty('gate-d', 'visibility', $('#gD').checked ? 'visible' : 'none');
+  map.setLayoutProperty('gate-s', 'visibility', $('#gS').checked ? 'visible' : 'none');
+}
+const markers = [];
+function addPlaces() {
+  for (const p of places) {
+    const el = document.createElement('div'); el.className = 'place'; el.textContent = p.name;
+    markers.push([p, new maplibregl.Marker({element: el, anchor: 'left', offset: [-2, 0]}).setLngLat([p.lon, p.lat]).addTo(map)]);
+  }
+  const vis = () => { const z = map.getZoom(); for (const [p, mk] of markers) mk.getElement().hidden = p.tier > (z < 6.4 ? 1 : z < 7.4 ? 2 : 3); };
+  map.on('zoomend', vis); vis();
+}
+
+// ---------- venn ----------
+function vennKey(c) { return c.gate_demand && c.gate_supply_gap ? 'DS' : c.gate_demand ? 'D' : c.gate_supply_gap ? 'S' : 'none'; }
+function venn() {
+  const n = {D: 0, S: 0, DS: 0, none: 0}; for (const c of C) n[vennKey(c)]++;
+  $('#vD').textContent = n.D; $('#vDS').textContent = n.DS; $('#vS').textContent = n.S;
+  const rows = [['DS', 'Demand and supply gap'], ['D', 'Demand only'], ['S', 'Supply gap only'], ['none', 'Neither']];
+  $('#vrow').innerHTML = rows.map(([k, l]) => `<button data-v="${k}" aria-pressed="${vennFilter === k}">${l}</button><span class="n">${n[k]}</span>`).join('') +
+    `<span class="small muted" style="grid-column:1/-1">of ${C.length} counties. Click to filter.</span>`;
+}
+$('#vrow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vennFilter = vennFilter === b.dataset.v ? null : b.dataset.v; venn(); paint(); if (tab === 'rank') render(); });
+
+// ---------- panel ----------
+function setTab(t) {
+  tab = t;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.id === 't-' + t);
+  render();
+}
+for (const t of ['rank', 'county', 'tune', 'src']) $('#t-' + t).addEventListener('click', () => setTab(t));
+
+function filtered() {
+  const q = rankF.q.trim().toLowerCase();
+  const placeHits = q ? new Set(places.filter(p => p.name.toLowerCase().includes(q)).map(p => nearestCounty(p))) : null;
+  return C.filter(c => (!rankF.state || c.state === rankF.state) && (!rankF.metro || c.cbsa_title === rankF.metro) && (!rankF.gatesOnly || c.gates_passed)
+    && (!vennFilter || vennKey(c) === vennFilter)
+    && (!q || c.name.toLowerCase().includes(q) || (c.cbsa_title || '').toLowerCase().includes(q) || placeHits.has(c.id)))
+    .sort((a, b) => b.screen_score - a.screen_score);
+}
+function nearestCounty(p) {
+  let best = null, bd = 1e9;
+  for (const c of C) { const [x0, y0, x1, y1] = c.bbox; if (p.lon < x0 || p.lon > x1 || p.lat < y0 || p.lat > y1) continue; const d = (c.lon - p.lon) ** 2 + (c.lat - p.lat) ** 2; if (d < bd) { bd = d; best = c.id; } }
+  return best;
+}
+function renderRank() {
+  const rows = filtered();
+  const metros = [...new Set(C.filter(c => !rankF.state || c.state === rankF.state).map(c => c.cbsa_title))].sort();
+  return `<div class="filters">
+    <div class="wide"><input type="search" id="q" placeholder="Search county, metro or city" value="${esc(rankF.q)}" aria-label="Search"></div>
+    <select id="fState" aria-label="State"><option value="">All three states</option>${['GA', 'NC', 'SC'].map(s => `<option ${rankF.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select id="fMetro" aria-label="Metro"><option value="">All metros and rural</option>${metros.map(m => `<option ${rankF.metro === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+    <label class="chip wide"><input type="checkbox" id="fGates" ${rankF.gatesOnly ? 'checked' : ''}>Only counties that pass both gates</label>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small muted">${rows.length} counties, ranked by screen score${vennFilter ? ' (Venn filter on)' : ''}</span><button class="btn ghost" id="copy">Copy as CSV</button></div>
+  <div id="copyOut"></div>
+  <div class="scroll"><table><thead><tr><th class="n">#</th><th>County</th><th class="n">Screen</th><th class="n">Demand</th><th class="n">Supply gap</th><th>Gates</th></tr></thead><tbody>
+  ${rows.slice(0, shown).map(c => `<tr data-id="${esc(c.id)}" class="${sel === c.id ? 'sel' : ''}"><td class="n">${c.rank_all}</td><td>${esc(c.name.replace(' County', ''))}, ${esc(c.state)}<div class="small muted">${esc(c.cbsa_title)}</div></td><td class="n"><b>${fmt1(c.screen_score)}</b></td><td class="n">${fmt1(c.demand_score)}</td><td class="n">${fmt1(c.supply_gap_score)}</td><td>${c.gate_demand ? 'D' : '–'} ${c.gate_supply_gap ? 'S' : '–'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No counties match.</td></tr>'}
+  </tbody></table></div>
+  ${rows.length > shown ? `<div class="row" style="margin-top:10px"><button class="btn ghost" id="more">Show all ${rows.length}</button></div>` : ''}
+  <p class="small muted">Rank is across all three states. Scores are 0–100; each measure is ranked within its state. D: passes demand gate. S: passes supply-gap gate.</p>`;
+}
+function drivers(c) {
+  const all = [...Object.entries(W.demand).map(([k, w]) => [k, w * W.screen.demand / Object.values(W.demand).reduce((a, b) => a + b, 0)]),
+    ...Object.entries(W.supply).map(([k, w]) => [k, w * W.screen.supply_gap / Object.values(W.supply).reduce((a, b) => a + b, 0)])];
+  return all.filter(([k]) => c['p_' + k] != null).map(([k, w]) => [k, w * (c['p_' + k] - 50)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+}
+function renderCounty() {
+  const c = byId[sel];
+  if (!c) return '<div class="empty">Click a county on the map or in the ranking.</div>';
+  const gm = `https://www.google.com/maps/@${c.lat},${c.lon},11z/data=!3m1!1e3`;
+  const gate = (ok, label, reason, na) => `<div class="gate"><span class="tag ${na ? 'na' : ok ? 'y' : 'n'}">${na ? 'Later' : ok ? 'Passes' : 'Fails'}</span><div><b>${label}</b><div class="small muted">${esc(reason)}</div></div></div>`;
+  const rows = Object.entries(M).filter(([k, m]) => !m.score).map(([k, m]) => {
+    const unrel = k === 'iq_hh_growth_abs' && (c.iq_unreliable || c.iq_growth_within_moe);
+    const p = c['p_' + k];
+    return `<tr><td>${esc(m.label)}${m.inv ? ' <span class="small muted">(lower is a bigger gap)</span>' : ''}<div class="small muted">${esc(m.src)}</div>${unrel ? `<div class="small flag">Low reliability: ${c.iq_unreliable ? 'margin of error over 30% of the estimate' : 'change is within the margin of error'}</div>` : ''}</td><td class="n">${m.fmt(c[k])}</td><td class="n">${p == null ? 'no data' : ord(p)}</td></tr>`;
+  }).join('');
+  const drv = drivers(c).map(([k, v]) => `<li>${esc(M[k].label)}: ${ord(c['p_' + k])} percentile in ${esc(c.state)} (${v >= 0 ? 'raises' : 'lowers'} the score)</li>`).join('');
+  return `<h2>${esc(c.name)}, ${esc(c.state)}</h2>
+  <div class="muted">${esc(c.cbsa_title)}${c.cbsa_type && c.cbsa_type !== 'Rural' ? ' · ' + esc(c.cbsa_type) : ''}</div>
+  <div class="figs"><div><b>${fmt1(c.screen_score)}</b><span>Screen score</span></div><div><b>${ord(c.rank_state)}</b><span>in ${esc(c.state)} (${C.filter(x => x.state === c.state).length})</span></div><div><b>${ord(c.rank_all)}</b><span>of ${C.length} overall</span></div></div>
+  <div class="row"><a class="btn ghost" href="${gm}" target="_blank" rel="noopener">Satellite view in Google Maps</a><button class="btn ghost" id="zoomTo">Zoom to county</button></div>
+  <h3>Gates</h3>
+  ${gate(c.gate_demand, 'Demand', c.gate_demand_reason)}
+  ${gate(c.gate_supply_gap, 'Supply gap', c.gate_supply_gap_reason)}
+  ${gate(false, 'Buildable', 'Developable land, sewer and water: arrives with the tract model (Phase 2).', true)}
+  <h3>What drives the score</h3><ol class="small" style="margin:0;padding-left:20px">${drv}</ol>
+  <h3>Measures</h3>
+  <div class="scroll"><table><thead><tr><th>Measure and source</th><th class="n">Value</th><th class="n">Percentile in ${esc(c.state)}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h3>Context</h3>
+  <div class="scroll"><table><tbody>${CONTEXT.map(([k, l, f]) => `<tr><td>${l}</td><td class="n">${f(c[k])}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted">Demand ${fmt1(c.demand_score)} · supply gap ${fmt1(c.supply_gap_score)}${c.risk_penalty ? ' · risk −' + fmt1(c.risk_penalty) : ''}. Dollar amounts are nominal.</p>`;
+}
+function slider(id, label, val, max) { return `<div class="slider"><label for="${id}">${esc(label)}</label><output id="${id}-o">${val}</output><input type="range" id="${id}" min="0" max="${max}" step="1" value="${val}"></div>`; }
+function renderTune() {
+  return `<p class="small muted" style="margin-top:0">Weights and thresholds rescore every county instantly. They reset when the page reloads; the defaults live in the project settings.</p>
+  <div class="row"><button class="btn ghost" id="reset">Reset to defaults</button></div>
+  <h3>Demand measures</h3>${Object.entries(W.demand).map(([k, v]) => slider('wd-' + k, M[k].label, v, 50)).join('')}
+  <h3>Supply-gap measures</h3>${Object.entries(W.supply).map(([k, v]) => slider('ws-' + k, M[k].label + (k === 'months_of_supply' ? ' (no data yet)' : ''), v, 5)).join('')}
+  <h3>Blend</h3>${slider('wx-demand', 'Demand share of screen score', W.screen.demand, 100)}${slider('wx-supply_gap', 'Supply-gap share of screen score', W.screen.supply_gap, 100)}
+  <h3>Gate thresholds (percentile within state)</h3>
+  ${slider('gd-iq', 'Demand: income-qualified household growth at least', G.demand.iq_hh_growth_abs_min_pctile, 100)}
+  ${SUPPLY_TESTS.map(([k, t]) => slider('gs-' + t, 'Supply gap: ' + M[k].label.toLowerCase() + ' at least', G.supply_gap[t], 100)).join('')}
+  ${slider('gs-n', 'Supply gap: tests that must pass (of those with data)', G.supply_gap.require_n_of_3, 3)}`;
+}
+function renderSrc() {
+  const n = meta.notes || {};
+  const pending = Object.values(n).map(v => `<div class="note">${esc(v)}</div>`).join('');
+  return `<h2>How this screen works</h2>
+  <p>Each county gets a <b>demand score</b> (who is moving in and whether they can afford new homes) and a <b>supply gap score</b> (whether building keeps up). Each measure is ranked 0–100 within its state, so the coast doesn't swamp the Upstate. The screen score blends the two, 60% demand and 40% supply gap.</p>
+  <p>The <b>gates</b> are the same tests the tract model will use. Demand: growth in households earning $${(meta.income_qualified_min / 1000) | 0}K or more at the ${G.demand.iq_hh_growth_abs_min_pctile}th percentile or higher, and households growing. Supply gap: at least ${G.supply_gap.require_n_of_3} of the supply tests at the 50th percentile or higher.</p>
+  ${pending}
+  <h3>Sources</h3>
+  <dl class="small">
+  <dt>American Community Survey 5-year estimates</dt><dd>U.S. Census Bureau. ${meta.acs_windows.join(' and ')}. Households, income brackets, median income and value, age. Bulk table files.</dd>
+  <dt>Population estimates, vintage 2025</dt><dd>U.S. Census Bureau. County population and migration, July 2020 to July 2025.</dd>
+  <dt>County-to-county migration</dt><dd>IRS Statistics of Income, filing years 2019–2020 to 2023–2024.</dd>
+  <dt>Building Permits Survey</dt><dd>U.S. Census Bureau, county annual files 2021–2025 (all structure types, imputed totals).</dd>
+  <dt>House Price Index, county (developmental)</dt><dd>Federal Housing Finance Agency, annual through 2025. 21 low-sales counties have no index.</dd>
+  <dt>Redfin Data Center</dt><dd>Months of supply and days on market. Pending download.</dd>
+  <dt>National Risk Index</dt><dd>FEMA, now inside its Resilience Analysis and Planning Tool. Pending download.</dd>
+  <dt>Boundaries and roads</dt><dd>U.S. Census Bureau cartographic boundary files 2024; TIGER/Line 2024 roads; CBSA delineation of July 2023.</dd>
+  </dl>
+  <h3>Limits</h3>
+  <ul class="small">
+  <li>ACS figures are five-year averages with margins of error; small counties are noisy. Low-reliability values are flagged.</li>
+  <li>Income brackets are in nominal dollars, so some of the growth in $100K+ households is inflation. Ranking within each state limits the effect, but the counts overstate real gains.</li>
+  <li>Permits are by issuing jurisdiction and lag construction. New households are estimated from population change.</li>
+  <li>Public data can't show land prices, owner motivation or the lot pipeline. The map narrows the search; it doesn't pick sites.</li>
+  </ul>
+  <p class="small muted">Built ${esc(meta.built)}. Phase ${meta.phase} of 4: county screen.</p>`;
+}
+function render() {
+  const b = $('#body');
+  b.innerHTML = tab === 'rank' ? renderRank() : tab === 'county' ? renderCounty() : tab === 'tune' ? renderTune() : renderSrc();
+  if (tab === 'rank') wireRank(); if (tab === 'tune') wireTune(); if (tab === 'county') { const z = $('#zoomTo'); if (z) z.onclick = () => zoomTo(byId[sel]); }
+}
+function wireRank() {
+  $('#q').addEventListener('input', e => { rankF.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); });
+  const more = $('#more'); if (more) more.onclick = () => { shown = 1000; render(); };
+  $('#fState').onchange = e => { rankF.state = e.target.value; rankF.metro = ''; render(); };
+  $('#fMetro').onchange = e => { rankF.metro = e.target.value; render(); };
+  $('#fGates').onchange = e => { rankF.gatesOnly = e.target.checked; render(); };
+  $('#body tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) select(tr.dataset.id, true); });
+  $('#copy').onclick = async () => {
+    const cols = ['rank_all', 'rank_state', 'id', 'name', 'state', 'cbsa_title', 'screen_score', 'demand_score', 'supply_gap_score', 'gate_demand', 'gate_supply_gap', ...Object.keys(M).filter(k => !M[k].score)];
+    const q = v => { const s = v == null ? '' : typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = [cols.join(','), ...filtered().map(c => cols.map(k => q(c[k])).join(','))].join('\n');
+    try { await navigator.clipboard.writeText(csv); $('#copyOut').innerHTML = '<p class="small">Copied ' + filtered().length + ' rows to the clipboard.</p>'; }
+    catch { $('#copyOut').innerHTML = '<p class="small">Clipboard blocked here. Select the text below and copy it.</p><textarea readonly></textarea>'; const t = $('#copyOut textarea'); t.value = csv; t.select(); }
+  };
+}
+function wireTune() {
+  $('#reset').onclick = () => { resetWeights(); update(); render(); };
+  for (const inp of document.querySelectorAll('#body input[type=range]')) inp.addEventListener('input', () => {
+    const [kind, ...rest] = inp.id.split('-'); const key = rest.join('-'), v = +inp.value; $('#' + inp.id + '-o').textContent = v;
+    if (kind === 'wd') W.demand[key] = v; else if (kind === 'ws') W.supply[key] = v; else if (kind === 'wx') W.screen[key] = v;
+    else if (kind === 'gd') G.demand.iq_hh_growth_abs_min_pctile = v; else if (key === 'n') G.supply_gap.require_n_of_3 = v; else G.supply_gap[key] = v;
+    update();
+  });
+}
+function update() { rescore(); paint(); venn(); }
+function zoomTo(c) { if (c && map) map.fitBounds([[c.bbox[0], c.bbox[1]], [c.bbox[2], c.bbox[3]]], {padding: 60, maxZoom: 9.5, duration: 600}); }
+function select(id, zoom) {
+  sel = id; paint(); setTab('county'); if (zoom) zoomTo(byId[id]);
+  if (window.matchMedia('(max-width:860px)').matches) $('#panel').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ---------- measure select, hash ----------
+function fillMeasures() {
+  const groups = {};
+  for (const [k, m] of Object.entries(M)) (groups[m.group] ||= []).push(`<option value="${k}" ${k === measure ? 'selected' : ''}>${esc(m.label)}</option>`);
+  $('#measure').innerHTML = Object.entries(groups).map(([g, o]) => `<optgroup label="${g}">${o.join('')}</optgroup>`).join('');
+}
+const HASH = {screen: 'screen_score', demand: 'demand_score', supply: 'supply_gap_score'};
+function legend() {
+  const m = M[measure];
+  $('#lgNote').textContent = m.score ? 'Score, 0–100. Grey: no data.' : `Percentile within state. ${m.inv ? 'Darker means lower values: a bigger gap or less risk.' : 'Darker means higher values.'} Grey: no data.`;
+}
+$('#measure').addEventListener('change', e => {
+  measure = e.target.value; legend(); paint();
+  const h = Object.entries(HASH).find(([, v]) => v === measure);
+  try { history.replaceState(null, '', h ? '#' + h[0] : location.pathname + location.search); } catch {}
+});
+$('#gD').onchange = gateVis; $('#gS').onchange = gateVis;
+function fromHash() { const h = location.hash.slice(1); if (HASH[h]) { measure = HASH[h]; fillMeasures(); legend(); paint(); } }
+window.addEventListener('hashchange', fromHash);
+new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+// ---------- boot ----------
+Promise.all(['data/geo.json', 'data/counties.json', 'data/places.json', 'data/meta.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
+  .then(([geo, counties, pl, mt]) => {
+    C = counties; places = pl; meta = mt; for (const c of C) byId[c.id] = c;
+    resetWeights(); rescore();
+    fillMeasures(); fromHash(); legend(); venn(); render(); initMap(geo);
+  })
+  .catch(err => { $('#body').innerHTML = `<div class="note">Could not load the map data (${esc(err.message)}).</div>`; });
+}
+</script>

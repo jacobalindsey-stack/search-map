@@ -90,3 +90,18 @@ paths:
   interim: data/interim
   processed: data/processed
   manual: data/manual
+
+county_screen:                               # Phase 1. ASSUMPTION: measures and weights
+  percentile_scope: state                    # rank counties within their state; an all-three-states rank is also kept
+  demand_weights:
+    iq_hh_growth_abs: 30
+    pop_growth_pct: 20
+    dom_mig_rate: 20
+    migrant_agi_ratio: 20
+    hh_growth_pct: 10
+  supply_gap_weights:                        # inverted measures are marked in pipeline/score/county.py
+    permits_per_new_hh: 1
+    price_vs_income_gap: 1
+    months_of_supply: 1
+  screen_weights: {demand: 60, supply_gap: 40}
+  risk_penalty_max: 10                       # points off the screen score at the 100th risk percentile (once NRI is in)

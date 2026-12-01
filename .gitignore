@@ -6,3 +6,7 @@ data/processed/
 node_modules/
 __pycache__/
 *.pyc
+web/index.html
+web/data/
+web/robots.txt
+dist/

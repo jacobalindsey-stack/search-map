@@ -2,22 +2,36 @@
 PY := uv run python
 PHASE ?= 1
 
-.PHONY: help fetch build score web artifact test all refresh
+.PHONY: help fetch build score web artifact serve test all refresh
 
 help:
 	@echo "fetch     download and checksum sources up to PHASE (default 1); cached files are skipped"
-	@echo "build     build interim layers and metrics      (Phase 1+)"
-	@echo "score     gates, lenses and zones               (Phase 1+)"
-	@echo "web       export data for the dev app           (Phase 1+)"
-	@echo "artifact  build the self-contained bundle       (Phase 1+)"
+	@echo "build     compute metrics"
+	@echo "score     percentiles, gates and scores"
+	@echo "web       export map data and build web/index.html"
+	@echo "artifact  build the self-contained bundle in dist/artifact"
+	@echo "serve     serve the dev app at http://localhost:8000"
 	@echo "test      run unit tests"
 	@echo "all       fetch, build, score, web, artifact, test"
 
 fetch:
 	$(PY) -m pipeline.fetch --phase $(PHASE)
 
-build score web artifact:
-	@echo "make $@: not built yet (arrives in Phase 1)"; exit 1
+build:
+	$(PY) -m pipeline.metrics.county
+
+score:
+	$(PY) -m pipeline.score.county
+
+web:
+	$(PY) -m pipeline.export.web
+	$(PY) -m pipeline.export.bundle dev
+
+artifact: web
+	$(PY) -m pipeline.export.bundle artifact
+
+serve:
+	@echo "Open http://localhost:8000"; cd web && python3 -m http.server 8000
 
 test:
 	uv run pytest -q

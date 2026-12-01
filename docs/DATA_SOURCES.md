@@ -110,6 +110,26 @@ Retrieval date for all automatic downloads below: December 1, 2026.
 - **Terms:** public domain
 - **Caveats:** record the NRI version shown in RAPT when downloading.
 
+### Basemap (`basemap`)
+- **Name:** TIGER/Line 2024 primary and secondary roads (per state); cartographic place boundaries 2024 (1:500,000, per state); city and town population estimates, vintage 2025
+- **Publisher:** U.S. Census Bureau
+- **URLs:**
+  - `https://www2.census.gov/geo/tiger/TIGER2024/PRISECROADS/tl_2024_<state>_prisecroads.zip`
+  - `https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_<state>_place_500k.zip`
+  - https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv
+- **Use:**
+  - Interstates (`RTTYP` I) and U.S. highways (U), merged and simplified to about 150 m.
+  - Place labels: the largest incorporated places (`SUMLEV` 162), positioned at an interior point of each place.
+- **Terms:** public domain
+
+### ACS table shells (`acs_docs`)
+- **Files:** `ACS20245YR_Table_Shells.txt` (2024 table-based documentation folder) and `ACS2020_Table_Shells.csv` (2020 prototype folder)
+- **Use:** confirms the line numbers the pipeline sums in both years:
+  - B19001: 13 is $75K–99,999, 14–17 are $100K and up
+  - B25075: 25–27 are $1M and up
+  - B01001: 20–25 and 44–49 are 65 and over
+  - B25004: 6 is seasonal or occasional use
+
 ## Phase 2+ sources (planned; checked only where noted)
 | Source | Starting point | Status |
 |---|---|---|

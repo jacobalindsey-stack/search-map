@@ -51,3 +51,14 @@ SOURCE = Source(
     files=[FileSpec(f"{folder(y)}/acsdt5y{y}-{t.lower()}.dat", f"acsdt5y{y}-{t.lower()}.dat", header_check)
            for y in windows() for t in TABLES],
 )
+
+DOCS = Source(
+    key="acs_docs",
+    name="ACS table shells (line labels for both windows)",
+    publisher="U.S. Census Bureau",
+    phase=1,
+    files=[
+        FileSpec(f"{BASE}/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt", "ACS20245YR_Table_Shells.txt"),
+        FileSpec(f"{BASE}/2020/prototype/ACS2020_Table_Shells.csv", "ACS2020_Table_Shells.csv"),
+    ],
+)
