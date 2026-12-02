@@ -20,6 +20,8 @@ scope:
 demand:
   income_qualified_min: 100000               # ASSUMPTION
   income_qualified_alternates: [75000, 150000]
+  income_real_dollars: true                  # decision Dec 2, 2026: compare 2016-2020 households against the cutoff
+                                             # deflated by CPI-U (annual averages, start vs. end year)
   growth_window:                             # ACS 5-year end years. ASSUMPTION (see PLAN.md question 3)
     start: 2020                              # 2016-2020
     end: 2024                                # 2020-2024
@@ -59,6 +61,9 @@ scoring:
     buildable:
       min_developable_acres: 100
       min_sewer_access_acres: 0              # strictly greater than
+    luxury_demand:                           # decision Dec 2, 2026: the luxury lens passes Gate 1 on luxury demand
+      min_pctile: 60                         # mean of the measure percentiles below, within the percentile group
+      measures: [county_migrant_agi_ratio, share_1m_plus_change, seasonal_share]
   growth_front:
     neighbor_distance_miles: 3
     neighbor_top_quantile: 0.80              # top quintile

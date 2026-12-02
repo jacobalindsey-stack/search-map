@@ -5,15 +5,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <style>
 /* VOICE work: a screening tool for a development team
-   IDEA a planning office's land-search sheet: ruled county table, a big map, verdicts in the margin
-   PICTURE the three-state county map, shaded by score, gate outlines on top
-   COLOUR stone ground, black ink, brick for the strongest signal, white panels; night is #171513
+   IDEA a planning office's land-search sheet: ruled tables, a big map, verdicts in the margin
+   PICTURE the map of tracts shaded by lens score, search zones solid, gate outlines on top
+   COLOUR stone ground, black ink, brick for the strongest signal, olive for buildable, white panels; night #171513
    TYPE Schibsted Grotesk throughout, heavy for titles and figures
    LAYOUT laptop: map left, ruled panel right; phone: map first, panel below */
 /*MAPLIBRE_CSS*/
 :root{color-scheme:light dark;
 --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#ece7e1);
 --muted:light-dark(#5b554e,#a89f95);--rule:light-dark(#d2ccc4,#3a3530);--brick:light-dark(#c8371e,#ec6a4f);
+--olive:light-dark(#4d6b1f,#9cc062);--violet:light-dark(#5b3f8c,#b59be6);
 --water:light-dark(#cfd9dd,#0f171a);--land:light-dark(#dcd7cf,#28241f);--nodata:light-dark(#c9c5bf,#3b3632);
 --r0:light-dark(#f3eee7,#2f2a26);--r1:light-dark(#ead0c0,#57392f);--r2:light-dark(#e0a68e,#87473a);--r3:light-dark(#d4704f,#bb5440);--r4:light-dark(#b2301a,#f0765c);
 --pass:light-dark(#141210,#f3eee7);--focus:light-dark(#1d4ed8,#93b4ff)}
@@ -25,66 +26,69 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Gro
 button,select,input{font:inherit;color:inherit}
 a{color:inherit}
 .app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px max(2vw,16px,env(safe-area-inset-left,0px)) 10px;padding-right:max(2vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
 h1{font-size:clamp(22px,2.4vw,30px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
-.sub{color:var(--muted);font-size:14px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.spacer{flex:1}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .mapside{position:relative;min-height:0}
 .mapwrap{position:absolute;inset:0}
 #map{position:absolute;inset:0;background:var(--water)}
 .panel{background:var(--panel);border-left:1px solid var(--rule);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
-.tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--panel);z-index:2}
+.tabs{display:flex;border-bottom:1px solid var(--rule);background:var(--panel)}
 .tabs button{flex:1;border:0;background:none;padding:12px 6px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brick)}
 .tabs button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .body{overflow:auto;padding:16px 18px 28px}
-.ctl{position:absolute;left:12px;top:12px;width:min(300px,calc(100% - 24px));background:var(--panel);border:1px solid var(--rule);padding:12px;display:grid;gap:10px;z-index:3}
-.ctl label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.ctl{position:absolute;left:12px;top:12px;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--rule);padding:12px;display:grid;gap:10px;z-index:3}
+.ctl label.h{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--rule);background:var(--panel);font-size:16px}
 .toggles{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);padding:5px 9px;font-size:13px;cursor:pointer;user-select:none}
 .chip input{margin:0;accent-color:var(--brick)}
-.chip.off{opacity:.5;cursor:not-allowed}
 .sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--pass)}
-.sw.s{border-top:2px dashed var(--brick)}.sw.b{border-top:4px solid var(--pass)}
+.sw.s{border-top:2px dashed var(--brick)}.sw.b{border-top:3px dotted var(--olive)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
 .legend{display:grid;gap:4px;font-size:13px}
 .ramp{display:grid;grid-template-columns:repeat(5,1fr);height:10px;border:1px solid var(--rule)}
 .ramp i:nth-child(1){background:var(--r0)}.ramp i:nth-child(2){background:var(--r1)}.ramp i:nth-child(3){background:var(--r2)}.ramp i:nth-child(4){background:var(--r3)}.ramp i:nth-child(5){background:var(--r4)}
 .ends{display:flex;justify-content:space-between;color:var(--muted)}
-.venn{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
-.venn svg{width:118px;height:84px}
-.venn circle{fill:none;stroke-width:1.5}
-.venn .hit{cursor:pointer}
-.vrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.venn{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center}
+.venn svg{width:132px;height:118px}
+.venn circle{fill:none;stroke-width:1.6}
+.venn text{font-size:12px;font-weight:700;fill:var(--ink);text-anchor:middle;cursor:pointer;paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.venn text.sel{fill:var(--brick)}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:1px 8px;font-size:12.5px}
 .vrow button{all:unset;cursor:pointer;color:var(--muted)}
 .vrow button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--rule);padding:6px 9px;font-size:13px;z-index:4;white-space:nowrap}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--rule);padding:6px 9px;font-size:13px;z-index:4;max-width:320px}
 .place{font-size:12px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none;white-space:nowrap}
 .place::before{content:"";display:inline-block;width:5px;height:5px;background:var(--ink);border-radius:50%;margin-right:4px;vertical-align:1px}
 h2{font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
 h3{font-size:15px;margin:20px 0 8px;font-weight:700}
-.muted{color:var(--muted)}
-.small{font-size:13px}
+.muted{color:var(--muted)}.small{font-size:13px}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:12px 0}
 .figs div{background:var(--panel);padding:8px 10px}
-.figs b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .figs span{font-size:12px;color:var(--muted)}
 .gate{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--rule);font-size:14px}
-.gate b{font-weight:700}
 .tag{font-size:12px;font-weight:700;padding:1px 7px;border:1.5px solid currentColor;white-space:nowrap;align-self:start}
 .tag.y{color:var(--ink)}.tag.n{color:var(--brick)}.tag.na{color:var(--muted)}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;color:var(--muted);font-size:12.5px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:color-mix(in srgb,var(--brick) 7%,transparent)}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover{background:color-mix(in srgb,var(--brick) 7%,transparent)}
 tr.sel{background:color-mix(in srgb,var(--brick) 12%,transparent)}
 .scroll{overflow-x:auto}
 .flag{color:var(--brick);font-weight:700}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .filters .wide{grid-column:1/-1}
-.btn{border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:7px 12px;font-weight:600;cursor:pointer;font-size:14px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:7px 12px;font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
 .btn.ghost{background:none;color:var(--ink)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .slider{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;align-items:center;margin:6px 0}
@@ -95,52 +99,59 @@ tr.sel{background:color-mix(in srgb,var(--brick) 12%,transparent)}
 dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0}
 textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace}
 .empty{padding:24px 0;color:var(--muted)}
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);font:13px/1.45 "Schibsted Grotesk",system-ui,sans-serif;border:1px solid var(--rule);border-radius:0;box-shadow:none;max-width:280px}
+.maplibregl-popup-tip{display:none}
 .maplibregl-ctrl-attrib{font-size:11px}
-@media(max-width:860px){
+@media(max-width:900px){
 .app{height:auto;display:block}
 .main{display:block}
 .mapwrap{position:relative;height:62svh;min-height:380px}
 .panel{border-left:0;border-top:1px solid var(--rule);display:block}
 .body{overflow:visible}
-.ctl{position:static;width:auto;border:0;border-bottom:1px solid var(--rule)}
+.ctl{position:static;width:auto;max-height:none;border:0;border-bottom:1px solid var(--rule)}
 }
-@media(max-width:600px){.figs b{font-size:21px}table{font-size:13px}th,td{padding:6px 4px}.venn{grid-template-columns:100px 1fr}.venn svg{width:100px}}
+@media(max-width:600px){.figs b{font-size:20px}table{font-size:13px}th,td{padding:6px 4px}}
 </style>
 
 <div class="app">
 <header>
   <h1>Southeast Search Map</h1>
-  <span class="sub" id="sub">County screen, Georgia, South Carolina and North Carolina</span>
+  <div class="seg" role="group" aria-label="View"><button id="v-tract" aria-pressed="true">Tracts</button><button id="v-county" aria-pressed="false">Counties</button></div>
+  <div class="seg" role="group" aria-label="Lens" id="lensSeg"><button id="l-growth_edge" aria-pressed="true">Growth edge</button><button id="l-luxury" aria-pressed="false">Luxury</button></div>
+  <span class="spacer"></span>
+  <span class="small muted" id="sub"></span>
 </header>
 <div class="main">
   <div class="mapside">
-    <div class="mapwrap"><div id="map" role="region" aria-label="Map of county scores"></div><div class="tip" id="tip" hidden></div></div>
+    <div class="mapwrap"><div id="map" role="region" aria-label="Map"></div><div class="tip" id="tip" hidden></div></div>
     <div class="ctl" id="ctl">
-      <div><label for="measure">Shade counties by</label><select id="measure"></select></div>
-      <div class="legend"><div class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ends"><span id="lgLo">Weaker</span><span id="lgHi">Stronger</span></div><div class="small muted" id="lgNote"></div></div>
+      <div><label class="h" for="measure">Shade by</label><select id="measure"></select></div>
+      <div class="legend"><div class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ends"><span>Weaker</span><span>Stronger</span></div><div class="small muted" id="lgNote"></div></div>
       <div>
-        <label>Outline counties that pass</label>
+        <label class="h">Outline what passes</label>
         <div class="toggles">
-          <label class="chip"><input type="checkbox" id="gD" checked><span class="sw"></span>Demand</label>
-          <label class="chip"><input type="checkbox" id="gS" checked><span class="sw s"></span>Supply gap</label>
-          <label class="chip off" title="Buildable land arrives with the tract model (Phase 2)"><input type="checkbox" disabled>Buildable</label>
+          <label class="chip"><input type="checkbox" id="gD" checked><span class="sw"></span><span id="gDlabel">Demand</span></label>
+          <label class="chip"><input type="checkbox" id="gS"><span class="sw s"></span>Supply gap</label>
+          <label class="chip" id="gBchip"><input type="checkbox" id="gB"><span class="sw b"></span>Buildable</label>
         </div>
       </div>
-      <div class="venn">
-        <svg viewBox="0 0 118 84" aria-label="Counties by gates passed">
-          <circle cx="44" cy="42" r="32" stroke="var(--pass)"/><circle cx="74" cy="42" r="32" stroke="var(--brick)" stroke-dasharray="4 3"/>
-          <text x="22" y="46" font-size="13" font-weight="700" fill="var(--ink)" id="vD" text-anchor="middle"></text>
-          <text x="59" y="46" font-size="15" font-weight="800" fill="var(--ink)" id="vDS" text-anchor="middle"></text>
-          <text x="96" y="46" font-size="13" font-weight="700" fill="var(--ink)" id="vS" text-anchor="middle"></text>
-        </svg>
-        <div class="vrow" id="vrow"></div>
+      <div class="venn" id="vennBox"></div>
+      <div id="ovBox">
+        <label class="h">Overlays</label>
+        <div class="toggles">
+          <label class="chip"><input type="checkbox" id="oMor" checked>Moratoria</label>
+          <label class="chip"><input type="checkbox" id="oPre" checked>Precedents</label>
+          <label class="chip"><input type="checkbox" id="oLux">Luxury communities</label>
+          <label class="chip"><input type="checkbox" id="oOz">Opportunity zones</label>
+          <label class="chip"><input type="checkbox" id="oWw">Sewer plants</label>
+        </div>
       </div>
     </div>
   </div>
   <aside class="panel" id="panel">
     <div class="tabs" role="tablist">
-      <button role="tab" id="t-rank" aria-selected="true">Ranking</button>
-      <button role="tab" id="t-county" aria-selected="false">County</button>
+      <button role="tab" id="t-list" aria-selected="true">Zones</button>
+      <button role="tab" id="t-item" aria-selected="false">Tract</button>
       <button role="tab" id="t-tune" aria-selected="false">Weights</button>
       <button role="tab" id="t-src" aria-selected="false">Sources</button>
     </div>
@@ -157,348 +168,506 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtN = v => v == null ? '–' : Math.round(v).toLocaleString('en-US');
 const fmt1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('en-US');
+const fmt2 = v => v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2);
 const fmtP = v => v == null ? '–' : (v > 0 ? '+' : '') + fmt1(v) + '%';
+const fmtPP = v => v == null ? '–' : (v > 0 ? '+' : '') + fmt1(v) + ' pts';
 const fmtUSD = v => v == null ? '–' : '$' + Math.round(v).toLocaleString('en-US');
-const ord = n => { n = Math.round(n); const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const fmtMi = v => v == null ? '–' : fmt1(v) + ' mi';
+const fmtAc = v => v == null ? '–' : fmtN(v) + ' ac';
+const ord = n => { if (n == null) return '–'; n = Math.round(n); const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const sum = a => a.reduce((x, y) => x + y, 0);
 
-// Measure catalog. p: percentile key (within state); inv: lower raw value scores higher.
-const M = {
-  screen_score: {label: 'Screen score', group: 'Scores', fmt: fmt1, score: true, src: 'demand × 60% + supply gap × 40%, minus risk once available'},
-  demand_score: {label: 'Demand score', group: 'Scores', fmt: fmt1, score: true, src: 'Weighted mean of demand percentiles'},
-  supply_gap_score: {label: 'Supply gap score', group: 'Scores', fmt: fmt1, score: true, src: 'Mean of supply-gap percentiles'},
-  iq_hh_growth_abs: {label: 'Households earning $100K+, change', group: 'Demand', fmt: fmtN, src: 'ACS 5-year, 2016–2020 to 2020–2024 (nominal dollars)'},
-  pop_growth_pct: {label: 'Population growth, 2020–2025', group: 'Demand', fmt: fmtP, src: 'Census population estimates, vintage 2025'},
-  dom_mig_rate: {label: 'Net domestic migration, 2021–2025, % of 2020 population', group: 'Demand', fmt: fmtP, src: 'Census population estimates, vintage 2025'},
-  migrant_agi_ratio: {label: 'Income of movers in ÷ movers out', group: 'Demand', fmt: v => v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2) + '×', src: 'IRS county migration, 2019–2020 to 2023–2024 (average AGI per return)'},
-  hh_growth_pct: {label: 'Household growth', group: 'Demand', fmt: fmtP, src: 'ACS 5-year, 2016–2020 to 2020–2024'},
-  permits_per_new_hh: {label: 'Units permitted per new household', group: 'Supply gap', inv: true, fmt: v => v == null ? '–' : fmt1(v), src: 'Census permits 2021–2025 ÷ (population change 2020–2025 ÷ persons per household)'},
-  price_vs_income_gap: {label: 'Home price growth minus income growth', group: 'Supply gap', fmt: v => v == null ? '–' : fmt1(v) + ' pts', src: 'FHFA county index 2020–2025 vs. ACS median household income'},
-  months_of_supply: {label: 'Months of supply', group: 'Supply gap', inv: true, fmt: fmt1, src: 'Redfin county market tracker, trailing 12 months'},
-  nri_risk: {label: 'Natural hazard risk', group: 'Risk', inv: true, fmt: fmt1, src: 'FEMA National Risk Index'},
+// ---------------- state ----------------
+let view = 'tract', lens = 'growth_edge', tab = 'list', measure = 'lens', sel = null, vennFilter = null, shown = 40;
+let T = [], tById = {}, tMeta = {}, OV = {}, C = [], cById = {}, cMeta = {}, places = [], map, zones = [], zoneOf = {};
+let W = {}, G = {}, CW = {}, CG = {};
+const listF = {state: '', metro: '', q: '', county: ''};
+
+// ---------------- tract measures ----------------
+const TM = {
+  iq_hh_growth_abs: {label: 'Households earning $100K+, change', src: 'ACS 5-year 2016–2020 to 2020–2024; the start year uses the cutoff in 2020 dollars', fmt: fmtN},
+  hh_growth_pct: {label: 'Household growth', src: 'ACS 5-year 2016–2020 to 2020–2024', fmt: fmtP},
+  new_dev_acres_5yr: {label: 'Newly developed land, 2016–2021', src: 'NLCD 2016 and 2021 land cover', fmt: fmtAc},
+  jobs_within_commute: {label: 'Jobs within a 45-minute drive', src: 'LODES 2024 jobs; straight line × 1.3 at 40 mph', fmt: fmtN},
+  permits_per_new_hh: {label: 'Units permitted per new household', src: 'Building permits 2021–2025 by permit-issuing jurisdiction ÷ estimated new households', fmt: fmt2, inv: true},
+  price_vs_income_gap: {label: 'Home price growth minus income growth', src: 'FHFA tract index 2020–2025 (developmental) vs. ACS median income', fmt: fmtPP},
+  months_of_supply: {label: 'Months of supply', src: 'Redfin ZIP tracker (pending download)', fmt: fmt1, inv: true},
+  developable_acres: {label: 'Developable land', src: 'Land minus developed, water, flood zones, wetlands, protected land and steep slopes', fmt: fmtAc},
+  sewer_access_acres: {label: 'Developable land near sewer capacity', src: 'Within 3 miles of a municipal plant with 20%+ headroom (EPA discharge reports)', fmt: fmtAc},
+  water_dist_mi: {label: 'Distance to shoreline or a large lake', src: 'TIGER coastline and area water; lakes of 1,000+ acres', fmt: fmtMi, inv: true},
+  amenity_dist_mi: {label: 'Distance to a club, resort or island community', src: 'Located communities in the project list', fmt: fmtMi, inv: true},
+  share_1m_plus: {label: 'Owner homes valued $1M+', src: 'ACS 5-year 2020–2024', fmt: v => v == null ? '–' : fmt1(v) + '%'},
+  share_1m_plus_change: {label: 'Change in $1M+ share', src: 'ACS 2016–2020 to 2020–2024', fmt: fmtPP},
+  seasonal_share: {label: 'Seasonal or occasional-use homes', src: 'ACS 5-year 2020–2024', fmt: v => v == null ? '–' : fmt1(v) + '%'},
+  zhvi_top_tier: {label: 'Top-tier home value', src: 'Zillow top-tier home value index, ZIP spread to tracts by area', fmt: fmtUSD},
+  county_migrant_agi_ratio: {label: 'Income of movers in ÷ out (county)', src: 'IRS county migration, 2019–2020 to 2023–2024', fmt: fmt2},
+  nri_risk: {label: 'Natural hazard risk', src: 'FEMA National Risk Index (pending download)', fmt: fmt1},
 };
-const CONTEXT = [
-  ['hpi_growth_pct', 'Home price index change, 2020–2025', fmtP],
-  ['income_growth_pct', 'Median household income change', fmtP],
-  ['med_income_2024', 'Median household income, 2020–2024', fmtUSD],
-  ['med_value_2024', 'Median owner home value, 2020–2024', fmtUSD],
-  ['age65_growth_pct', 'Residents 65 and over, change', fmtP],
-  ['in_agi_per_return', 'Average income, movers in (per tax return)', fmtUSD],
-  ['out_agi_per_return', 'Average income, movers out (per tax return)', fmtUSD],
-  ['permits_units', 'Units permitted, 2021–2025', fmtN],
-  ['est_new_hh', 'Estimated new households, 2020–2025', fmtN],
-  ['pop_2025', 'Population, 2025', fmtN],
-];
-const SUPPLY_TESTS = [['permits_per_new_hh', 'permits_per_new_hh_min_pctile'], ['price_vs_income_gap', 'price_vs_income_gap_min_pctile'], ['months_of_supply', 'months_supply_min_pctile']];
+const LENS_PARTS = {
+  iq_hh_growth: t => t.p_iq_hh_growth_abs, growth_front: t => t.growth_front_score, jobs_within_commute: t => t.p_jobs_within_commute,
+  permits_gap: t => t.p_permits_per_new_hh, price_vs_income_gap: t => t.p_price_vs_income_gap, sewer_access: t => t.p_sewer_access_acres,
+  developable_acres: t => t.p_developable_acres, shore_or_lake_proximity: t => t.p_water_dist_mi, amenity_proximity: t => t.p_amenity_dist_mi,
+  share_1m_plus: t => (t.p_share_1m_plus == null && t.p_share_1m_plus_change == null) ? null : ((t.p_share_1m_plus ?? t.p_share_1m_plus_change) + (t.p_share_1m_plus_change ?? t.p_share_1m_plus)) / 2,
+  zhvi_top_tier: t => t.p_zhvi_top_tier, seasonal_share: t => t.p_seasonal_share, nri_risk: t => t.p_nri_risk,
+};
+const PART_LABEL = {iq_hh_growth: 'Income-qualified household growth', growth_front: 'Growth front', jobs_within_commute: 'Jobs within commute', permits_gap: 'Permits gap', price_vs_income_gap: 'Price vs. income', sewer_access: 'Sewer access', developable_acres: 'Developable land', shore_or_lake_proximity: 'Shore or lake', amenity_proximity: 'Club and resort proximity', share_1m_plus: '$1M+ homes', zhvi_top_tier: 'Top-tier values', seasonal_share: 'Second homes', nri_risk: 'Hazard risk (penalty)'};
+const SUPPLY_TESTS = [['permits_per_new_hh', 'permits_per_new_hh_min_pctile', 'permits per new household'], ['price_vs_income_gap', 'price_vs_income_gap_min_pctile', 'price growth minus income growth'], ['months_of_supply', 'months_supply_min_pctile', 'months of supply']];
 
-let shown = 40, C = [], byId = {}, meta = {}, places = [], map, tab = 'rank', sel = null, measure = 'screen_score', vennFilter = null;
-let W = {}, G = {};
-const rankF = {state: '', metro: '', q: '', gatesOnly: false};
-
-function cssColor(v) { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; }
-
-// ---------- scoring (mirrors pipeline/score/county.py) ----------
-function wmean(c, weights) {
-  let s = 0, w = 0;
-  for (const [k, wt] of Object.entries(weights)) { const p = c['p_' + k]; if (p != null) { s += p * wt; w += wt; } }
-  return w > 0 ? s / w : null;
+function lensScore(t, w) {
+  let num = 0, den = 0, pen = 0;
+  for (const [k, wt] of Object.entries(w)) {
+    const v = LENS_PARTS[k](t);
+    if (wt > 0) { if (v != null) { num += v * wt; den += wt; } }
+    else if (wt < 0 && v != null) pen += -wt * v / 100;
+  }
+  return den > 0 ? Math.max(0, num / den - pen) : null;
 }
-function rescore() {
-  const sw = W.screen;
-  for (const c of C) {
-    c.demand_score = wmean(c, W.demand);
-    c.supply_gap_score = wmean(c, W.supply);
-    const sg = c.supply_gap_score;
-    const base = (sw.demand * c.demand_score + sw.supply_gap * (sg ?? 0)) / (sw.demand + sw.supply_gap * (sg == null ? 0 : 1));
-    const risk = c.p_nri_risk;
-    c.risk_penalty = risk == null ? 0 : W.riskMax * (100 - risk) / 100;
-    c.screen_score = Math.max(0, base - c.risk_penalty);
-    const d = G.demand, pIq = c.p_iq_hh_growth_abs;
-    const iqOk = pIq != null && pIq >= d.iq_hh_growth_abs_min_pctile, hhOk = !d.hh_growth_must_be_positive || c.hh_growth_abs > 0;
-    c.gate_demand = iqOk && hhOk;
-    c.gate_demand_reason = c.gate_demand ? 'passes' : [iqOk ? null : `income-qualified household growth at the ${ord(pIq ?? 0)} percentile (needs ${d.iq_hh_growth_abs_min_pctile})`, hhOk ? null : 'households did not grow'].filter(Boolean).join('; ');
+function scoreTracts() {
+  const gd = G.demand, ld = G.luxury_demand, sg = G.supply_gap, gb = G.buildable;
+  for (const t of T) {
+    t.ge = lensScore(t, W.growth_edge); t.lx = lensScore(t, W.luxury);
+    const iqOk = t.p_iq_hh_growth_abs != null && t.p_iq_hh_growth_abs >= gd.iq_hh_growth_abs_min_pctile, hhOk = t.hh_growth_abs > 0;
+    t.gD = iqOk && hhOk;
+    t.rD = t.gD ? 'passes' : [iqOk ? null : `income-qualified household growth at the ${ord(t.p_iq_hh_growth_abs ?? 0)} percentile (needs ${gd.iq_hh_growth_abs_min_pctile})`, hhOk ? null : 'households did not grow'].filter(Boolean).join('; ');
+    const lv = ld.measures.map(k => t['p_' + k]).filter(v => v != null);
+    t.lds = lv.length ? sum(lv) / lv.length : null;
+    t.gL = t.lds != null && t.lds >= ld.min_pctile;
+    t.rL = t.gL ? 'passes' : `luxury demand at the ${ord(t.lds ?? 0)} percentile (needs ${ld.min_pctile}): mover income, $1M+ share change, second homes`;
     let passed = 0, avail = 0; const why = [];
-    for (const [k, t] of SUPPLY_TESTS) {
-      const p = c['p_' + k];
-      if (p == null) { why.push(`${M[k].label.toLowerCase()}: no data`); continue; }
-      avail++;
-      if (p >= G.supply_gap[t]) passed++; else why.push(`${M[k].label.toLowerCase()} at the ${ord(p)} percentile (needs ${G.supply_gap[t]})`);
-    }
-    const need = Math.min(avail, G.supply_gap.require_n_of_3);
-    c.gate_supply_gap = avail > 0 && passed >= need;
-    c.gate_supply_gap_reason = `passes ${passed} of ${avail} available tests` + (c.gate_supply_gap ? '' : ': ' + why.join('; '));
-    c.gates_passed = c.gate_demand && c.gate_supply_gap;
+    for (const [k, key, lab] of SUPPLY_TESTS) { const p = t['p_' + k]; if (p == null) { why.push(lab + ': no data'); continue; } avail++; if (p >= sg[key]) passed++; else why.push(`${lab} at the ${ord(p)} percentile (needs ${sg[key]})`); }
+    t.gS = avail > 0 && passed >= Math.min(avail, sg.require_n_of_3);
+    t.rS = `passes ${passed} of ${avail} available tests` + (t.gS ? '' : ': ' + why.join('; '));
+    const devOk = (t.developable_acres ?? 0) >= gb.min_developable_acres, sewOk = (t.sewer_access_acres ?? 0) > gb.min_sewer_access_acres;
+    t.gB = devOk && sewOk;
+    t.rB = t.gB ? 'passes' : [devOk ? null : `${fmtN(t.developable_acres)} developable acres (needs ${gb.min_developable_acres})`, sewOk ? null : 'no developable land within reach of a sewer plant with headroom'].filter(Boolean).join('; ');
   }
-  const sorted = [...C].sort((a, b) => b.screen_score - a.screen_score);
-  sorted.forEach((c, i) => c.rank_all = i + 1);
-  for (const st of ['GA', 'NC', 'SC']) sorted.filter(c => c.state === st).forEach((c, i) => c.rank_state = i + 1);
+  buildZones();
 }
-function resetWeights() {
-  const cs = meta.county_screen;
-  W = {demand: {...cs.demand_weights}, supply: {...cs.supply_gap_weights}, screen: {...cs.screen_weights}, riskMax: cs.risk_penalty_max};
-  G = JSON.parse(JSON.stringify(meta.gates));
+const dem = t => lens === 'luxury' ? t.gL : t.gD;
+const lscore = t => lens === 'luxury' ? t.lx : t.ge;
+function buildZones() {
+  zones = []; zoneOf = {};
+  const ok = new Set(T.filter(t => dem(t) && t.gS && t.gB).map(t => t.id));
+  for (const id of ok) {
+    if (zoneOf[id]) continue;
+    const z = {id: 'z' + (zones.length + 1), tracts: []}; const stack = [id];
+    while (stack.length) { const g = stack.pop(); if (zoneOf[g]) continue; zoneOf[g] = z.id; z.tracts.push(g); for (const n of tById[g].nb) if (ok.has(n) && !zoneOf[n]) stack.push(n); }
+    zones.push(z);
+  }
+  const mode = arr => { const c = {}; let b = null; for (const a of arr) { c[a] = (c[a] || 0) + 1; if (b == null || c[a] > c[b]) b = a; } return b; };
+  for (const z of zones) {
+    const ts = z.tracts.map(g => tById[g]);
+    const w = ts.map(t => Math.max(1, t.hh_2024 || 0));
+    z.score = sum(ts.map((t, i) => (lscore(t) ?? 0) * w[i])) / sum(w);
+    z.households = sum(ts.map(t => t.hh_2024 || 0)); z.developable = sum(ts.map(t => t.developable_acres || 0)); z.sewer = sum(ts.map(t => t.sewer_access_acres || 0));
+    z.state = mode(ts.map(t => t.state)); z.metro = mode(ts.map(t => t.pgroup_title)); z.pgroup = mode(ts.map(t => t.pgroup)); z.county = mode(ts.map(t => t.county_name));
+    const incorp = ts.map(t => t.jurisdiction).filter(j => j && !j.includes('unincorporated'));
+    z.name = incorp.length ? `${mode(incorp)}, ${z.county}` : `${z.county}, unincorporated`;
+    z.moratorium = [...new Set(ts.flatMap(t => (t.moratorium || '').split(' | ').filter(Boolean)))];
+    z.precedents = (OV.precedents || []).filter(p => ts.some(t => p.bt && p.bt.tract === t.id)).map(p => p.name);
+    const xs = ts.map(t => t.lon), ys = ts.map(t => t.lat); z.bbox = [Math.min(...xs) - .03, Math.min(...ys) - .03, Math.max(...xs) + .03, Math.max(...ys) + .03];
+    z.lon = sum(xs) / xs.length; z.lat = sum(ys) / ys.length;
+  }
+  zones.sort((a, b) => b.score - a.score);
+  zones.forEach((z, i) => z.rank_all = i + 1);
+  const byM = {}; for (const z of zones) (byM[z.pgroup] ||= []).push(z); for (const a of Object.values(byM)) a.forEach((z, i) => z.rank_metro = i + 1);
 }
 
-// ---------- map ----------
-const RAMP = ['--r0', '--r1', '--r2', '--r3', '--r4'];
-function colors() { return {ramp: RAMP.map(cssColor), water: cssColor('--water'), land: cssColor('--land'), nodata: cssColor('--nodata'), ink: cssColor('--pass'), brick: cssColor('--brick'), rule: cssColor('--rule'), bg: cssColor('--bg')}; }
-function valueOf(c) { const m = M[measure]; return m.score ? c[measure] : c['p_' + measure]; }
-function fillExpr(K) { return ['case', ['==', ['coalesce', ['feature-state', 'v'], -1], -1], K.nodata, ['step', ['feature-state', 'v'], K.ramp[0], 20, K.ramp[1], 40, K.ramp[2], 60, K.ramp[3], 80, K.ramp[4]]]; }
-function paint() {
-  if (!map || !map.getSource('counties')) return;
+// ---------------- county view scoring (Phase 1) ----------------
+const CM = {
+  screen_score: {label: 'Screen score', fmt: fmt1, score: true}, demand_score: {label: 'Demand score', fmt: fmt1, score: true}, supply_gap_score: {label: 'Supply gap score', fmt: fmt1, score: true},
+  iq_hh_growth_abs: {label: 'Households earning $100K+, change (nominal)', fmt: fmtN}, pop_growth_pct: {label: 'Population growth, 2020–2025', fmt: fmtP},
+  dom_mig_rate: {label: 'Net domestic migration, 2021–2025', fmt: fmtP}, migrant_agi_ratio: {label: 'Income of movers in ÷ out', fmt: fmt2},
+  hh_growth_pct: {label: 'Household growth', fmt: fmtP}, permits_per_new_hh: {label: 'Units permitted per new household', fmt: fmt2, inv: true},
+  price_vs_income_gap: {label: 'Home price growth minus income growth', fmt: fmtPP}, months_of_supply: {label: 'Months of supply', fmt: fmt1, inv: true}, nri_risk: {label: 'Natural hazard risk', fmt: fmt1, inv: true},
+};
+function wmean(c, w) { let s = 0, d = 0; for (const [k, wt] of Object.entries(w)) { const p = c['p_' + k]; if (p != null) { s += p * wt; d += wt; } } return d > 0 ? s / d : null; }
+function scoreCounties() {
   for (const c of C) {
-    const v = valueOf(c);
-    const dim = vennFilter && vennKey(c) !== vennFilter;
-    map.setFeatureState({source: 'counties', id: c.id}, {v: v == null ? -1 : v, d: !!c.gate_demand, s: !!c.gate_supply_gap, dim, sel: sel === c.id});
+    c.demand_score = wmean(c, CW.demand); c.supply_gap_score = wmean(c, CW.supply);
+    const sg = c.supply_gap_score, sw = CW.screen;
+    c.screen_score = Math.max(0, (sw.demand * c.demand_score + sw.supply_gap * (sg ?? 0)) / (sw.demand + sw.supply_gap * (sg == null ? 0 : 1)) - (c.p_nri_risk == null ? 0 : CW.riskMax * (100 - c.p_nri_risk) / 100));
+    const d = CG.demand; c.gate_demand = c.p_iq_hh_growth_abs != null && c.p_iq_hh_growth_abs >= d.iq_hh_growth_abs_min_pctile && c.hh_growth_abs > 0;
+    let passed = 0, avail = 0; for (const [k, key] of SUPPLY_TESTS) { const p = c['p_' + k]; if (p == null) continue; avail++; if (p >= CG.supply_gap[key]) passed++; }
+    c.gate_supply_gap = avail > 0 && passed >= Math.min(avail, CG.supply_gap.require_n_of_3);
   }
+  [...C].sort((a, b) => b.screen_score - a.screen_score).forEach((c, i) => c.rank_all = i + 1);
 }
-function applyTheme() {
-  if (!map || !map.getLayer('bg')) return;
-  const K = colors();
-  map.setPaintProperty('bg', 'background-color', K.water);
-  map.setPaintProperty('land', 'fill-color', K.land);
-  map.setPaintProperty('fill', 'fill-color', fillExpr(K));
-  map.setPaintProperty('county-line', 'line-color', K.bg);
-  map.setPaintProperty('state-line', 'line-color', K.ink);
-  map.setPaintProperty('road-i', 'line-color', K.ink);
-  map.setPaintProperty('road-u', 'line-color', K.ink);
-  map.setPaintProperty('gate-d', 'line-color', K.ink);
-  map.setPaintProperty('gate-s', 'line-color', K.brick);
-  map.setPaintProperty('sel', 'line-color', K.brick);
-}
-function initMap(geo) {
-  const K = colors();
-  const fc = name => topojson.feature(geo, geo.objects[name]);
+
+// ---------------- map ----------------
+function cssColor(v) { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; }
+function K() { return {ramp: ['--r0', '--r1', '--r2', '--r3', '--r4'].map(cssColor), water: cssColor('--water'), land: cssColor('--land'), nodata: cssColor('--nodata'), ink: cssColor('--pass'), brick: cssColor('--brick'), olive: cssColor('--olive'), violet: cssColor('--violet'), bg: cssColor('--bg'), panel: cssColor('--panel')}; }
+const fillExpr = k => ['case', ['==', ['coalesce', ['feature-state', 'v'], -1], -1], k.nodata, ['step', ['feature-state', 'v'], k.ramp[0], 20, k.ramp[1], 40, k.ramp[2], 60, k.ramp[3], 80, k.ramp[4]]];
+const fs = k => ['boolean', ['feature-state', k], false];
+
+function initMap(geo, tgeo) {
+  const k = K();
+  const fc = (g, n) => topojson.feature(g, g.objects[n]);
   map = new maplibregl.Map({
-    container: 'map', attributionControl: {compact: true, customAttribution: 'U.S. Census Bureau boundaries'},
-    style: {version: 8, sources: {}, layers: [{id: 'bg', type: 'background', paint: {'background-color': K.water}}]},
-    bounds: [[-85.7, 30.3], [-75.3, 36.7]], fitBoundsOptions: {padding: window.matchMedia('(max-width:860px)').matches ? 10 : {top: 20, bottom: 20, right: 20, left: 330}}, dragRotate: false, pitchWithRotate: false, maxZoom: 11, minZoom: 4.5,
+    container: 'map', attributionControl: {compact: true, customAttribution: 'U.S. Census Bureau, FEMA, USGS, EPA'},
+    style: {version: 8, sources: {}, layers: [{id: 'bg', type: 'background', paint: {'background-color': k.water}}]},
+    bounds: [[-85.6, 31.6], [-78.4, 36.2]], fitBoundsOptions: {padding: window.matchMedia('(max-width:900px)').matches ? 10 : {top: 20, bottom: 20, right: 20, left: 340}},
+    dragRotate: false, pitchWithRotate: false, maxZoom: 13, minZoom: 4.5,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
   map.on('load', () => {
-    map.addSource('states', {type: 'geojson', data: fc('states')});
-    map.addSource('counties', {type: 'geojson', data: fc('counties'), promoteId: 'id'});
-    map.addSource('roads', {type: 'geojson', data: fc('roads')});
-    map.addLayer({id: 'land', type: 'fill', source: 'states', paint: {'fill-color': K.land}});
-    map.addLayer({id: 'fill', type: 'fill', source: 'counties', paint: {'fill-color': fillExpr(K), 'fill-opacity': ['case', ['boolean', ['feature-state', 'dim'], false], 0.25, 1]}});
-    map.addLayer({id: 'county-line', type: 'line', source: 'counties', paint: {'line-color': K.bg, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.4, 9, 1.2]}});
-    map.addLayer({id: 'road-u', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'U'], minzoom: 6.5, paint: {'line-color': K.ink, 'line-opacity': 0.35, 'line-width': 0.7}});
-    map.addLayer({id: 'road-i', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'I'], paint: {'line-color': K.ink, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 9, 1.8]}});
-    map.addLayer({id: 'state-line', type: 'line', source: 'states', paint: {'line-color': K.ink, 'line-width': 1.4}});
-    map.addLayer({id: 'gate-d', type: 'line', source: 'counties', paint: {'line-color': K.ink, 'line-width': ['case', ['all', ['boolean', ['feature-state', 'd'], false], ['boolean', ['feature-state', 's'], false]], 2.6, 1.4], 'line-opacity': ['case', ['boolean', ['feature-state', 'd'], false], 1, 0]}});
-    map.addLayer({id: 'gate-s', type: 'line', source: 'counties', paint: {'line-color': K.brick, 'line-width': 1.6, 'line-dasharray': [2, 1.5], 'line-offset': ['interpolate', ['linear'], ['zoom'], 5, 1, 9, 2.5], 'line-opacity': ['case', ['boolean', ['feature-state', 's'], false], 1, 0]}});
-    map.addLayer({id: 'sel', type: 'line', source: 'counties', paint: {'line-color': K.brick, 'line-width': 4, 'line-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 1, 0]}});
-    paint(); gateVis(); addPlaces();
+    map.addSource('states', {type: 'geojson', data: fc(geo, 'states')});
+    map.addSource('counties', {type: 'geojson', data: fc(geo, 'counties'), promoteId: 'id'});
+    map.addSource('tracts', {type: 'geojson', data: fc(tgeo, Object.keys(tgeo.objects)[0]), promoteId: 'id'});
+    map.addSource('roads', {type: 'geojson', data: fc(geo, 'roads')});
+    map.addSource('mor', {type: 'geojson', data: OV.moratoria || {type: 'FeatureCollection', features: []}});
+    const pts = (arr, f) => ({type: 'FeatureCollection', features: (arr || []).map((p, i) => ({type: 'Feature', id: i, geometry: {type: 'Point', coordinates: [p.lon, p.lat]}, properties: f(p, i)}))});
+    map.addSource('pre', {type: 'geojson', data: pts(OV.precedents, (p, i) => ({i}))});
+    map.addSource('lux', {type: 'geojson', data: pts(OV.luxury, (p, i) => ({i}))});
+    map.addSource('ww', {type: 'geojson', data: pts(OV.wwtp, (p, i) => ({i, ok: p.ok === true ? 1 : p.ok === false ? 0 : -1, d: p.design || 0}))});
+    map.addLayer({id: 'land', type: 'fill', source: 'states', paint: {'fill-color': k.land}});
+    map.addLayer({id: 'cfill', type: 'fill', source: 'counties', paint: {'fill-color': fillExpr(k), 'fill-opacity': ['case', fs('dim'), 0.25, 1]}});
+    map.addLayer({id: 'tfill', type: 'fill', source: 'tracts', paint: {'fill-color': fillExpr(k), 'fill-opacity': ['case', fs('dim'), 0.12, fs('zone'), 1, 0.45]}});
+    map.addLayer({id: 'tline', type: 'line', source: 'tracts', minzoom: 8, paint: {'line-color': k.bg, 'line-width': 0.4}});
+    map.addLayer({id: 'oz', type: 'line', source: 'tracts', paint: {'line-color': k.violet, 'line-width': 1.4, 'line-dasharray': [1, 1], 'line-opacity': ['case', fs('oz'), 1, 0]}, layout: {visibility: 'none'}});
+    map.addLayer({id: 'cline', type: 'line', source: 'counties', paint: {'line-color': k.bg, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 1.5]}});
+    map.addLayer({id: 'road-u', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'U'], minzoom: 6.5, paint: {'line-color': k.ink, 'line-opacity': 0.3, 'line-width': 0.7}});
+    map.addLayer({id: 'road-i', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 'I'], paint: {'line-color': k.ink, 'line-opacity': 0.5, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 2]}});
+    map.addLayer({id: 'state-line', type: 'line', source: 'states', paint: {'line-color': k.ink, 'line-width': 1.4}});
+    map.addLayer({id: 'mor-fill', type: 'fill', source: 'mor', filter: ['==', ['get', 'active'], true], paint: {'fill-color': k.brick, 'fill-opacity': 0.08}});
+    map.addLayer({id: 'mor-line', type: 'line', source: 'mor', paint: {'line-color': k.brick, 'line-width': 2.2, 'line-opacity': ['case', ['get', 'active'], 0.9, 0.35], 'line-dasharray': [3, 1]}});
+    for (const [id, src, col, w, off, dash] of [['gD', 'tracts', k.ink, 1.3, 0, null], ['gS', 'tracts', k.brick, 1.4, 1.5, [2, 1.5]], ['gB', 'tracts', k.olive, 1.6, -1.5, [0.6, 1.4]], ['cgD', 'counties', k.ink, 1.6, 0, null], ['cgS', 'counties', k.brick, 1.6, 1.5, [2, 1.5]]]) {
+      const paint = {'line-color': col, 'line-width': w, 'line-offset': off, 'line-opacity': ['case', fs(id.slice(-2)), 1, 0]};
+      if (dash) paint['line-dasharray'] = dash;
+      map.addLayer({id, type: 'line', source: src, paint});
+    }
+    map.addLayer({id: 'tsel', type: 'line', source: 'tracts', paint: {'line-color': k.brick, 'line-width': 3.5, 'line-opacity': ['case', fs('sel'), 1, 0]}});
+    map.addLayer({id: 'csel', type: 'line', source: 'counties', paint: {'line-color': k.brick, 'line-width': 4, 'line-opacity': ['case', fs('sel'), 1, 0]}});
+    map.addLayer({id: 'ww', type: 'circle', source: 'ww', layout: {visibility: 'none'}, paint: {'circle-radius': ['interpolate', ['linear'], ['get', 'd'], 0, 3, 20, 8, 100, 12], 'circle-color': ['match', ['get', 'ok'], 1, k.olive, 0, k.brick, k.nodata], 'circle-stroke-color': k.panel, 'circle-stroke-width': 1.2}});
+    map.addLayer({id: 'lux', type: 'circle', source: 'lux', layout: {visibility: 'none'}, paint: {'circle-radius': 5, 'circle-color': k.violet, 'circle-stroke-color': k.panel, 'circle-stroke-width': 1.5}});
+    map.addLayer({id: 'pre', type: 'circle', source: 'pre', paint: {'circle-radius': 7, 'circle-color': k.panel, 'circle-stroke-color': k.brick, 'circle-stroke-width': 3}});
+    addPlaces(); applyView(); paint(); overlays();
     const tip = $('#tip');
-    map.on('mousemove', 'fill', e => {
-      const c = byId[e.features[0].id]; if (!c) return;
-      map.getCanvas().style.cursor = 'pointer';
-      const m = M[measure], raw = c[measure];
-      tip.textContent = `${c.name}, ${c.state} · ${m.label}: ${m.fmt(raw)}`;
-      tip.style.left = Math.min(e.point.x + 14, map.getCanvas().clientWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.point.y + 14) + 'px'; tip.hidden = false;
-    });
-    map.on('mouseleave', 'fill', () => { tip.hidden = true; map.getCanvas().style.cursor = ''; });
-    map.on('click', 'fill', e => select(e.features[0].id, false));
+    const hover = (layer, fn) => {
+      map.on('mousemove', layer, e => { const t = fn(e.features[0]); if (!t) return; map.getCanvas().style.cursor = 'pointer'; tip.textContent = t; tip.style.left = Math.min(e.point.x + 14, map.getCanvas().clientWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.point.y + 14) + 'px'; tip.hidden = false; });
+      map.on('mouseleave', layer, () => { tip.hidden = true; map.getCanvas().style.cursor = ''; });
+    };
+    hover('tfill', f => { const t = tById[f.id]; return t && `${t.jurisdiction && !t.jurisdiction.includes('unincorporated') ? t.jurisdiction + ', ' : ''}${t.county_name}, ${t.state} · ${measureLabel()}: ${measureFmt(t)}${zoneOf[t.id] ? ' · in a search zone' : ''}`; });
+    hover('cfill', f => { const c = cById[f.id]; return c && `${c.name}, ${c.state} · ${CM[cMeasure()].label}: ${CM[cMeasure()].fmt(c[cMeasure()])}`; });
+    hover('pre', f => { const p = OV.precedents[f.properties.i]; return `Precedent: ${p.name}`; });
+    hover('lux', f => `Luxury community: ${OV.luxury[f.properties.i].name}`);
+    hover('ww', f => { const p = OV.wwtp[f.properties.i]; return `${p.name}: design ${fmt2(p.design)} MGD, recent flow ${fmt2(p.actual)} MGD, headroom ${p.headroom == null ? 'unknown' : fmt1(p.headroom) + '%'}`; });
+    hover('mor-fill', f => `Moratorium: ${f.properties.name} — ${f.properties.scope} (${f.properties.status})`);
+    map.on('click', 'tfill', e => { if (view === 'tract') select(e.features[0].id, false); });
+    map.on('click', 'cfill', e => { if (view === 'county') select(e.features[0].id, false); });
+    map.on('click', 'pre', e => { const p = OV.precedents[e.features[0].properties.i]; if (p.bt && p.bt.tract) select(p.bt.tract, false); });
   });
 }
+function applyView() {
+  if (!map || !map.getLayer('tfill')) return;
+  const tv = view === 'tract';
+  const vis = (ids, on) => ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  vis(['tfill', 'tline', 'gD', 'gS', 'gB', 'tsel'], tv); vis(['cfill', 'cgD', 'cgS', 'csel'], !tv);
+  gateVis(); overlays();
+}
 function gateVis() {
-  if (!map || !map.getLayer('gate-d')) return;
-  map.setLayoutProperty('gate-d', 'visibility', $('#gD').checked ? 'visible' : 'none');
-  map.setLayoutProperty('gate-s', 'visibility', $('#gS').checked ? 'visible' : 'none');
+  if (!map || !map.getLayer('gD')) return;
+  const tv = view === 'tract', on = id => $(id).checked ? 'visible' : 'none';
+  map.setLayoutProperty('gD', 'visibility', tv ? on('#gD') : 'none'); map.setLayoutProperty('gS', 'visibility', tv ? on('#gS') : 'none'); map.setLayoutProperty('gB', 'visibility', tv ? on('#gB') : 'none');
+  map.setLayoutProperty('cgD', 'visibility', !tv ? on('#gD') : 'none'); map.setLayoutProperty('cgS', 'visibility', !tv ? on('#gS') : 'none');
+}
+function overlays() {
+  if (!map || !map.getLayer('pre')) return;
+  const set = (ids, on) => ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  set(['mor-fill', 'mor-line'], $('#oMor').checked); set(['pre'], $('#oPre').checked); set(['lux'], $('#oLux').checked);
+  set(['oz'], $('#oOz').checked && view === 'tract'); set(['ww'], $('#oWw').checked);
+}
+const ozSet = () => new Set(OV.oz || []);
+function measureLabel() { return measure === 'lens' ? (lens === 'luxury' ? 'Luxury score' : 'Growth-edge score') : measure === 'front' ? 'Growth front strength' : TM[measure].label; }
+function measureFmt(t) { return measure === 'lens' ? fmt1(lscore(t)) : measure === 'front' ? (t.growth_front ? fmt1(t.growth_front_score) : 'not on the front') : TM[measure].fmt(t[measure]); }
+function tValue(t) { return measure === 'lens' ? lscore(t) : measure === 'front' ? (t.growth_front ? t.growth_front_score : null) : t['p_' + measure]; }
+const cMeasure = () => CM[measure] ? measure : 'screen_score';
+function paint() {
+  if (!map || !map.getSource('tracts')) return;
+  const oz = ozSet();
+  for (const t of T) {
+    const v = tValue(t);
+    const vk = t.gD !== undefined ? vennKey(t) : null;
+    map.setFeatureState({source: 'tracts', id: t.id}, {v: v == null ? -1 : v, zone: !!zoneOf[t.id], D: !!dem(t), S: !!t.gS, B: !!t.gB, oz: oz.has(t.id), sel: sel === t.id && view === 'tract', dim: !!(vennFilter && vk !== vennFilter)});
+  }
+  const cm = cMeasure();
+  for (const c of C) { const v = CM[cm].score ? c[cm] : c['p_' + cm]; map.setFeatureState({source: 'counties', id: c.id}, {v: v == null ? -1 : v, D: !!c.gate_demand, S: !!c.gate_supply_gap, sel: sel === c.id && view === 'county'}); }
+}
+function applyTheme() {
+  if (!map || !map.getLayer('bg')) return;
+  const k = K();
+  map.setPaintProperty('bg', 'background-color', k.water); map.setPaintProperty('land', 'fill-color', k.land);
+  map.setPaintProperty('tfill', 'fill-color', fillExpr(k)); map.setPaintProperty('cfill', 'fill-color', fillExpr(k));
+  for (const id of ['tline', 'cline']) map.setPaintProperty(id, 'line-color', k.bg);
+  for (const id of ['state-line', 'road-i', 'road-u', 'gD', 'cgD']) map.setPaintProperty(id, 'line-color', k.ink);
+  for (const id of ['gS', 'cgS', 'tsel', 'csel', 'mor-line']) map.setPaintProperty(id, 'line-color', k.brick);
+  map.setPaintProperty('gB', 'line-color', k.olive); map.setPaintProperty('oz', 'line-color', k.violet);
 }
 const markers = [];
 function addPlaces() {
-  for (const p of places) {
-    const el = document.createElement('div'); el.className = 'place'; el.textContent = p.name;
-    markers.push([p, new maplibregl.Marker({element: el, anchor: 'left', offset: [-2, 0]}).setLngLat([p.lon, p.lat]).addTo(map)]);
-  }
+  for (const p of places) { const el = document.createElement('div'); el.className = 'place'; el.textContent = p.name; markers.push([p, new maplibregl.Marker({element: el, anchor: 'left', offset: [-2, 0]}).setLngLat([p.lon, p.lat]).addTo(map)]); }
   const vis = () => { const z = map.getZoom(); for (const [p, mk] of markers) mk.getElement().hidden = p.tier > (z < 6.4 ? 1 : z < 7.4 ? 2 : 3); };
   map.on('zoomend', vis); vis();
 }
 
-// ---------- venn ----------
-function vennKey(c) { return c.gate_demand && c.gate_supply_gap ? 'DS' : c.gate_demand ? 'D' : c.gate_supply_gap ? 'S' : 'none'; }
+// ---------------- venn ----------------
+function vennKey(t) { return (dem(t) ? 'D' : '') + (t.gS ? 'S' : '') + (t.gB ? 'B' : '') || 'none'; }
+function vennC(c) { return (c.gate_demand ? 'D' : '') + (c.gate_supply_gap ? 'S' : '') || 'none'; }
 function venn() {
-  const n = {D: 0, S: 0, DS: 0, none: 0}; for (const c of C) n[vennKey(c)]++;
-  $('#vD').textContent = n.D; $('#vDS').textContent = n.DS; $('#vS').textContent = n.S;
-  const rows = [['DS', 'Demand and supply gap'], ['D', 'Demand only'], ['S', 'Supply gap only'], ['none', 'Neither']];
-  $('#vrow').innerHTML = rows.map(([k, l]) => `<button data-v="${k}" aria-pressed="${vennFilter === k}">${l}</button><span class="n">${n[k]}</span>`).join('') +
-    `<span class="small muted" style="grid-column:1/-1">of ${C.length} counties. Click to filter.</span>`;
+  const tv = view === 'tract';
+  const n = {}; for (const x of (tv ? T : C)) { const k = tv ? vennKey(x) : vennC(x); n[k] = (n[k] || 0) + 1; }
+  const g = k => n[k] || 0;
+  const dl = tv && lens === 'luxury' ? 'Luxury demand' : 'Demand';
+  $('#gDlabel').textContent = dl;
+  const cls = k => vennFilter === k ? 'sel' : '';
+  const svg = tv ? `<svg viewBox="0 0 132 118" aria-label="Tracts by gates passed">
+    <circle cx="48" cy="44" r="34" stroke="var(--pass)"/><circle cx="84" cy="44" r="34" stroke="var(--brick)" stroke-dasharray="4 3"/><circle cx="66" cy="74" r="34" stroke="var(--olive)" stroke-dasharray="1.5 2.5" stroke-width="2.4"/>
+    <text x="34" y="36" data-v="D" class="${cls('D')}">${g('D')}</text><text x="98" y="36" data-v="S" class="${cls('S')}">${g('S')}</text><text x="66" y="104" data-v="B" class="${cls('B')}">${g('B')}</text>
+    <text x="66" y="30" data-v="DS" class="${cls('DS')}">${g('DS')}</text><text x="44" y="78" data-v="DB" class="${cls('DB')}">${g('DB')}</text><text x="88" y="78" data-v="SB" class="${cls('SB')}">${g('SB')}</text>
+    <text x="66" y="60" data-v="DSB" class="${cls('DSB')}" style="font-size:15px;font-weight:800">${g('DSB')}</text></svg>`
+    : `<svg viewBox="0 0 132 118" aria-label="Counties by gates passed"><circle cx="50" cy="58" r="36" stroke="var(--pass)"/><circle cx="82" cy="58" r="36" stroke="var(--brick)" stroke-dasharray="4 3"/>
+    <text x="30" y="62" data-v="D" class="${cls('D')}">${g('D')}</text><text x="66" y="63" data-v="DS" class="${cls('DS')}" style="font-size:15px;font-weight:800">${g('DS')}</text><text x="102" y="62" data-v="S" class="${cls('S')}">${g('S')}</text></svg>`;
+  const rows = tv ? [['DSB', 'All three (search zones)'], ['DS', `${dl} + supply gap`], ['DB', `${dl} + buildable`], ['SB', 'Supply gap + buildable'], ['D', `${dl} only`], ['S', 'Supply gap only'], ['B', 'Buildable only'], ['none', 'None']]
+    : [['DS', 'Demand and supply gap'], ['D', 'Demand only'], ['S', 'Supply gap only'], ['none', 'Neither']];
+  $('#vennBox').innerHTML = svg + `<div class="vrow">${rows.map(([k, l]) => `<button data-v="${k}" aria-pressed="${vennFilter === k}">${l}</button><span class="n">${g(k)}</span>`).join('')}<span class="small muted" style="grid-column:1/-1">of ${(tv ? T : C).length} ${tv ? 'tracts' : 'counties'}. Click to filter.</span></div>`;
 }
-$('#vrow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vennFilter = vennFilter === b.dataset.v ? null : b.dataset.v; venn(); paint(); if (tab === 'rank') render(); });
+$('#vennBox').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; vennFilter = vennFilter === b.dataset.v ? null : b.dataset.v; venn(); paint(); if (tab === 'list') render(); });
 
-// ---------- panel ----------
-function setTab(t) {
-  tab = t;
-  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.id === 't-' + t);
-  render();
-}
-for (const t of ['rank', 'county', 'tune', 'src']) $('#t-' + t).addEventListener('click', () => setTab(t));
+// ---------------- panel ----------------
+function setTab(t) { tab = t; for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.id === 't-' + t); render(); }
+for (const t of ['list', 'item', 'tune', 'src']) $('#t-' + t).addEventListener('click', () => setTab(t));
+function tabLabels() { $('#t-list').textContent = view === 'tract' ? 'Zones' : 'Ranking'; $('#t-item').textContent = view === 'tract' ? 'Tract' : 'County'; }
 
-function filtered() {
-  const q = rankF.q.trim().toLowerCase();
-  const placeHits = q ? new Set(places.filter(p => p.name.toLowerCase().includes(q)).map(p => nearestCounty(p))) : null;
-  return C.filter(c => (!rankF.state || c.state === rankF.state) && (!rankF.metro || c.cbsa_title === rankF.metro) && (!rankF.gatesOnly || c.gates_passed)
-    && (!vennFilter || vennKey(c) === vennFilter)
-    && (!q || c.name.toLowerCase().includes(q) || (c.cbsa_title || '').toLowerCase().includes(q) || placeHits.has(c.id)))
-    .sort((a, b) => b.screen_score - a.screen_score);
+function filteredZones() {
+  const q = listF.q.trim().toLowerCase();
+  return zones.filter(z => (!listF.state || z.state === listF.state) && (!listF.metro || z.metro === listF.metro) && (!listF.county || z.county === listF.county)
+    && (!q || z.name.toLowerCase().includes(q) || z.metro.toLowerCase().includes(q)));
 }
-function nearestCounty(p) {
-  let best = null, bd = 1e9;
-  for (const c of C) { const [x0, y0, x1, y1] = c.bbox; if (p.lon < x0 || p.lon > x1 || p.lat < y0 || p.lat > y1) continue; const d = (c.lon - p.lon) ** 2 + (c.lat - p.lat) ** 2; if (d < bd) { bd = d; best = c.id; } }
-  return best;
-}
-function renderRank() {
-  const rows = filtered();
-  const metros = [...new Set(C.filter(c => !rankF.state || c.state === rankF.state).map(c => c.cbsa_title))].sort();
+function renderZones() {
+  const rows = filteredZones();
+  const metros = [...new Set(zones.filter(z => !listF.state || z.state === listF.state).map(z => z.metro))].sort();
+  const counties = [...new Set(zones.filter(z => (!listF.state || z.state === listF.state) && (!listF.metro || z.metro === listF.metro)).map(z => z.county))].sort();
   return `<div class="filters">
-    <div class="wide"><input type="search" id="q" placeholder="Search county, metro or city" value="${esc(rankF.q)}" aria-label="Search"></div>
-    <select id="fState" aria-label="State"><option value="">All three states</option>${['GA', 'NC', 'SC'].map(s => `<option ${rankF.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
-    <select id="fMetro" aria-label="Metro"><option value="">All metros and rural</option>${metros.map(m => `<option ${rankF.metro === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
-    <label class="chip wide"><input type="checkbox" id="fGates" ${rankF.gatesOnly ? 'checked' : ''}>Only counties that pass both gates</label>
+    <div class="wide"><input type="search" id="q" placeholder="Find a place, county or ZIP" value="${esc(listF.q)}" aria-label="Search"></div>
+    <select id="fState" aria-label="State"><option value="">All states</option>${['GA', 'NC', 'SC'].map(s => `<option ${listF.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select id="fMetro" aria-label="Metro"><option value="">All metros</option>${metros.map(m => `<option ${listF.metro === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+    <select id="fCounty" class="wide" aria-label="County"><option value="">All counties</option>${counties.map(m => `<option ${listF.county === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
   </div>
-  <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small muted">${rows.length} counties, ranked by screen score${vennFilter ? ' (Venn filter on)' : ''}</span><button class="btn ghost" id="copy">Copy as CSV</button></div>
+  <div id="hits"></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small muted">${rows.length} ${lens === 'luxury' ? 'luxury' : 'growth-edge'} search zones: tracts passing all three gates, joined where they touch</span><button class="btn ghost" id="copy">Copy as CSV</button></div>
   <div id="copyOut"></div>
-  <div class="scroll"><table><thead><tr><th class="n">#</th><th>County</th><th class="n">Screen</th><th class="n">Demand</th><th class="n">Supply gap</th><th>Gates</th></tr></thead><tbody>
-  ${rows.slice(0, shown).map(c => `<tr data-id="${esc(c.id)}" class="${sel === c.id ? 'sel' : ''}"><td class="n">${c.rank_all}</td><td>${esc(c.name.replace(' County', ''))}, ${esc(c.state)}<div class="small muted">${esc(c.cbsa_title)}</div></td><td class="n"><b>${fmt1(c.screen_score)}</b></td><td class="n">${fmt1(c.demand_score)}</td><td class="n">${fmt1(c.supply_gap_score)}</td><td>${c.gate_demand ? 'D' : '–'} ${c.gate_supply_gap ? 'S' : '–'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No counties match.</td></tr>'}
+  <div class="scroll"><table><thead><tr><th class="n">#</th><th>Zone</th><th class="n">Score</th><th class="n">Tracts</th><th class="n">Developable</th></tr></thead><tbody>
+  ${rows.slice(0, shown).map(z => `<tr data-id="${z.id}"><td class="n">${z.rank_all}<div class="small muted">${ord(z.rank_metro)} in metro</div></td><td><b>${esc(z.name)}</b><div class="small muted">${esc(z.metro)}</div>${z.moratorium.length ? '<div class="small flag">Moratorium in area</div>' : ''}${z.precedents.length ? `<div class="small">Precedent: ${esc(z.precedents.join(', '))}</div>` : ''}</td><td class="n"><b>${fmt1(z.score)}</b></td><td class="n">${z.tracts.length}</td><td class="n">${fmtN(z.developable)} ac</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No zones match. Loosen the gates under Weights.</td></tr>'}
   </tbody></table></div>
   ${rows.length > shown ? `<div class="row" style="margin-top:10px"><button class="btn ghost" id="more">Show all ${rows.length}</button></div>` : ''}
-  <p class="small muted">Rank is across all three states. Scores are 0–100; each measure is ranked within its state. D: passes demand gate. S: passes supply-gap gate.</p>`;
+  <p class="small muted">Zone score is the household-weighted mean of its tracts' ${lens === 'luxury' ? 'luxury' : 'growth-edge'} scores. Each measure is ranked within its metro (rural areas within their state).</p>`;
 }
-function drivers(c) {
-  const all = [...Object.entries(W.demand).map(([k, w]) => [k, w * W.screen.demand / Object.values(W.demand).reduce((a, b) => a + b, 0)]),
-    ...Object.entries(W.supply).map(([k, w]) => [k, w * W.screen.supply_gap / Object.values(W.supply).reduce((a, b) => a + b, 0)])];
-  return all.filter(([k]) => c['p_' + k] != null).map(([k, w]) => [k, w * (c['p_' + k] - 50)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+function renderCountyList() {
+  const rows = [...C].filter(c => (!listF.state || c.state === listF.state) && (!listF.q || c.name.toLowerCase().includes(listF.q.toLowerCase())) && (!vennFilter || vennC(c) === vennFilter)).sort((a, b) => b.screen_score - a.screen_score);
+  return `<div class="filters"><div class="wide"><input type="search" id="q" placeholder="Search county" value="${esc(listF.q)}" aria-label="Search"></div>
+  <select id="fState" class="wide" aria-label="State"><option value="">All three states</option>${['GA', 'NC', 'SC'].map(s => `<option ${listF.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+  <div class="scroll"><table><thead><tr><th class="n">#</th><th>County</th><th class="n">Screen</th><th class="n">Demand</th><th class="n">Supply</th><th>Gates</th></tr></thead><tbody>
+  ${rows.slice(0, shown).map(c => `<tr data-id="${c.id}" class="${sel === c.id ? 'sel' : ''}"><td class="n">${c.rank_all}</td><td>${esc(c.name.replace(' County', ''))}, ${esc(c.state)}<div class="small muted">${esc(c.cbsa_title)}</div></td><td class="n"><b>${fmt1(c.screen_score)}</b></td><td class="n">${fmt1(c.demand_score)}</td><td class="n">${fmt1(c.supply_gap_score)}</td><td>${c.gate_demand ? 'D' : '–'} ${c.gate_supply_gap ? 'S' : '–'}</td></tr>`).join('')}
+  </tbody></table></div>${rows.length > shown ? `<div class="row" style="margin-top:10px"><button class="btn ghost" id="more">Show all ${rows.length}</button></div>` : ''}
+  <p class="small muted">Phase 1 county screen: demand 60% and supply gap 40%, each measure ranked within its state. Dollar figures are nominal at county level.</p>`;
+}
+function drivers(t) {
+  const w = W[lens], pos = Object.entries(w).filter(([, x]) => x > 0), tot = sum(pos.map(([, x]) => x));
+  return pos.map(([k, x]) => [k, LENS_PARTS[k](t)]).filter(([, v]) => v != null).map(([k, v]) => [k, v, (w[k] / tot) * (v - 50)]).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])).slice(0, 3);
+}
+function renderTract() {
+  const t = tById[sel];
+  if (!t) return '<div class="empty">Click a tract on the map or a zone in the list.</div>';
+  const gm = `https://www.google.com/maps/@${t.lat},${t.lon},14z/data=!3m1!1e3`;
+  const gate = (ok, label, reason) => `<div class="gate"><span class="tag ${ok ? 'y' : 'n'}">${ok ? 'Passes' : 'Fails'}</span><div><b>${label}</b><div class="small muted">${esc(reason)}</div></div></div>`;
+  const z = zones.find(z => z.id === zoneOf[t.id]);
+  const rows = Object.entries(TM).map(([k, m]) => {
+    const p = t['p_' + k];
+    const unrel = k === 'iq_hh_growth_abs' && (t.iq_unreliable || t.iq_growth_within_moe);
+    return `<tr><td>${esc(m.label)}${m.inv ? ' <span class="small muted">(lower scores higher)</span>' : ''}<div class="small muted">${esc(m.src)}</div>${unrel ? `<div class="small flag">Low reliability: ${t.iq_unreliable ? 'margin of error over 30% of the estimate' : `change is within the margin of error (±${fmtN(t.iq_hh_growth_moe)})`}</div>` : ''}</td><td class="n">${m.fmt(t[k])}</td><td class="n">${p == null ? 'no data' : ord(p)}</td></tr>`;
+  }).join('');
+  const cons = [['Developed', t.developed_acres], ['Water', t.water_acres], ['Flood zone', t.flood_acres], ['Wetlands', t.wetland_acres], ['Protected', t.protected_acres], ['Steep slope', t.steep_acres]];
+  const pre = (OV.precedents || []).filter(p => p.bt && p.bt.tract === t.id);
+  return `<h2>${esc(t.jurisdiction && !t.jurisdiction.includes('unincorporated') ? t.jurisdiction + ', ' : '')}${esc(t.county_name)}, ${esc(t.state)}</h2>
+  <div class="muted">Tract ${esc(t.id)} · ${esc(t.pgroup_title)}</div>
+  ${t.moratorium ? `<div class="note"><b>Moratorium:</b> ${esc(t.moratorium)}</div>` : ''}
+  ${pre.length ? `<div class="note" style="border-color:var(--ink)"><b>Precedent:</b> ${esc(pre.map(p => p.name).join(', '))}</div>` : ''}
+  <div class="figs"><div><b>${fmt1(t.ge)}</b><span>Growth edge</span></div><div><b>${fmt1(t.lx)}</b><span>Luxury</span></div><div><b>${z ? '#' + z.rank_all : '–'}</b><span>${z ? 'Zone rank, ' + (lens === 'luxury' ? 'luxury' : 'growth edge') : 'Not in a zone'}</span></div></div>
+  <div class="row"><a class="btn ghost" href="${gm}" target="_blank" rel="noopener">Satellite view in Google Maps</a>${z ? `<button class="btn ghost" id="zoomZone">Zoom to zone</button>` : ''}</div>
+  <h3>Gates (${lens === 'luxury' ? 'luxury' : 'growth-edge'} lens)</h3>
+  ${lens === 'luxury' ? gate(t.gL, 'Luxury demand', t.rL) : gate(t.gD, 'Demand', t.rD)}
+  ${gate(t.gS, 'Supply gap', t.rS)}${gate(t.gB, 'Buildable', t.rB)}
+  <h3>What drives the ${lens === 'luxury' ? 'luxury' : 'growth-edge'} score</h3><ol class="small" style="margin:0;padding-left:20px">${drivers(t).map(([k, v, c]) => `<li>${PART_LABEL[k]}: ${ord(v)} percentile (${c >= 0 ? 'raises' : 'lowers'} the score)</li>`).join('')}</ol>
+  ${t.growth_front ? `<p class="small">On the growth front: next to fast-growing, pricier tracts; strength ${fmt1(t.growth_front_score)}.</p>` : ''}
+  <h3>Land</h3>
+  <div class="scroll"><table><tbody><tr><td>Land area</td><td class="n">${fmtAc(t.land_acres)}</td></tr>${cons.map(([l, v]) => `<tr><td class="muted">minus ${l.toLowerCase()} (overlaps counted once)</td><td class="n">${fmtAc(v)}</td></tr>`).join('')}
+  <tr><td><b>Developable</b></td><td class="n"><b>${fmtAc(t.developable_acres)}</b></td></tr><tr><td>inside a public water service area</td><td class="n">${fmtAc(t.dev_water_acres)}</td></tr><tr><td>near sewer capacity</td><td class="n">${fmtAc(t.sewer_access_acres)}</td></tr></tbody></table></div>
+  ${t.slope_coverage != null && t.slope_coverage < 0.95 ? '<p class="small flag">Slope data covers only part of this tract.</p>' : ''}
+  <h3>Measures</h3>
+  <div class="scroll"><table><thead><tr><th>Measure and source</th><th class="n">Value</th><th class="n">Percentile</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="small muted">Percentiles are within ${esc(t.pgroup_title)}. Permits: ${esc(t.jurisdiction)} (${fmtN(t.jur_permits_2021_2025)} units, about ${fmtN(t.jur_est_new_hh)} new households). Median household income ${fmtUSD(t.med_income_2024)}; median value ${fmtUSD(t.med_value_2024)}.</p>`;
 }
 function renderCounty() {
-  const c = byId[sel];
+  const c = cById[sel];
   if (!c) return '<div class="empty">Click a county on the map or in the ranking.</div>';
-  const gm = `https://www.google.com/maps/@${c.lat},${c.lon},11z/data=!3m1!1e3`;
-  const gate = (ok, label, reason, na) => `<div class="gate"><span class="tag ${na ? 'na' : ok ? 'y' : 'n'}">${na ? 'Later' : ok ? 'Passes' : 'Fails'}</span><div><b>${label}</b><div class="small muted">${esc(reason)}</div></div></div>`;
-  const rows = Object.entries(M).filter(([k, m]) => !m.score).map(([k, m]) => {
-    const unrel = k === 'iq_hh_growth_abs' && (c.iq_unreliable || c.iq_growth_within_moe);
-    const p = c['p_' + k];
-    return `<tr><td>${esc(m.label)}${m.inv ? ' <span class="small muted">(lower is a bigger gap)</span>' : ''}<div class="small muted">${esc(m.src)}</div>${unrel ? `<div class="small flag">Low reliability: ${c.iq_unreliable ? 'margin of error over 30% of the estimate' : 'change is within the margin of error'}</div>` : ''}</td><td class="n">${m.fmt(c[k])}</td><td class="n">${p == null ? 'no data' : ord(p)}</td></tr>`;
-  }).join('');
-  const drv = drivers(c).map(([k, v]) => `<li>${esc(M[k].label)}: ${ord(c['p_' + k])} percentile in ${esc(c.state)} (${v >= 0 ? 'raises' : 'lowers'} the score)</li>`).join('');
-  return `<h2>${esc(c.name)}, ${esc(c.state)}</h2>
-  <div class="muted">${esc(c.cbsa_title)}${c.cbsa_type && c.cbsa_type !== 'Rural' ? ' · ' + esc(c.cbsa_type) : ''}</div>
-  <div class="figs"><div><b>${fmt1(c.screen_score)}</b><span>Screen score</span></div><div><b>${ord(c.rank_state)}</b><span>in ${esc(c.state)} (${C.filter(x => x.state === c.state).length})</span></div><div><b>${ord(c.rank_all)}</b><span>of ${C.length} overall</span></div></div>
-  <div class="row"><a class="btn ghost" href="${gm}" target="_blank" rel="noopener">Satellite view in Google Maps</a><button class="btn ghost" id="zoomTo">Zoom to county</button></div>
-  <h3>Gates</h3>
-  ${gate(c.gate_demand, 'Demand', c.gate_demand_reason)}
-  ${gate(c.gate_supply_gap, 'Supply gap', c.gate_supply_gap_reason)}
-  ${gate(false, 'Buildable', 'Developable land, sewer and water: arrives with the tract model (Phase 2).', true)}
-  <h3>What drives the score</h3><ol class="small" style="margin:0;padding-left:20px">${drv}</ol>
-  <h3>Measures</h3>
-  <div class="scroll"><table><thead><tr><th>Measure and source</th><th class="n">Value</th><th class="n">Percentile in ${esc(c.state)}</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <h3>Context</h3>
-  <div class="scroll"><table><tbody>${CONTEXT.map(([k, l, f]) => `<tr><td>${l}</td><td class="n">${f(c[k])}</td></tr>`).join('')}</tbody></table></div>
-  <p class="small muted">Demand ${fmt1(c.demand_score)} · supply gap ${fmt1(c.supply_gap_score)}${c.risk_penalty ? ' · risk −' + fmt1(c.risk_penalty) : ''}. Dollar amounts are nominal.</p>`;
+  return `<h2>${esc(c.name)}, ${esc(c.state)}</h2><div class="muted">${esc(c.cbsa_title)}</div>
+  <div class="figs"><div><b>${fmt1(c.screen_score)}</b><span>Screen score</span></div><div><b>${fmt1(c.demand_score)}</b><span>Demand</span></div><div><b>${ord(c.rank_all)}</b><span>of ${C.length} counties</span></div></div>
+  <div class="gate"><span class="tag ${c.gate_demand ? 'y' : 'n'}">${c.gate_demand ? 'Passes' : 'Fails'}</span><div><b>Demand</b></div></div>
+  <div class="gate"><span class="tag ${c.gate_supply_gap ? 'y' : 'n'}">${c.gate_supply_gap ? 'Passes' : 'Fails'}</span><div><b>Supply gap</b></div></div>
+  <div class="scroll"><table><tbody>${Object.entries(CM).filter(([, m]) => !m.score).map(([k, m]) => `<tr><td>${m.label}</td><td class="n">${m.fmt(c[k])}</td><td class="n">${c['p_' + k] == null ? 'no data' : ord(c['p_' + k])}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted">Percentiles within ${esc(c.state)}.</p>`;
 }
-function slider(id, label, val, max) { return `<div class="slider"><label for="${id}">${esc(label)}</label><output id="${id}-o">${val}</output><input type="range" id="${id}" min="0" max="${max}" step="1" value="${val}"></div>`; }
+function slider(id, label, val, max, step = 1) { return `<div class="slider"><label for="${id}">${esc(label)}</label><output id="${id}-o">${val}</output><input type="range" id="${id}" min="0" max="${max}" step="${step}" value="${val}"></div>`; }
 function renderTune() {
-  return `<p class="small muted" style="margin-top:0">Weights and thresholds rescore every county instantly. They reset when the page reloads; the defaults live in the project settings.</p>
+  if (view === 'county') return `<p class="small muted" style="margin-top:0">County screen weights.</p><div class="row"><button class="btn ghost" id="reset">Reset to defaults</button></div>
+    <h3>Demand measures</h3>${Object.entries(CW.demand).map(([k, v]) => slider('cd-' + k, CM[k].label, v, 50)).join('')}
+    <h3>Blend</h3>${slider('cx-demand', 'Demand share', CW.screen.demand, 100)}${slider('cx-supply_gap', 'Supply-gap share', CW.screen.supply_gap, 100)}`;
+  const w = W[lens];
+  return `<p class="small muted" style="margin-top:0">Weights and thresholds rescore every tract and rebuild the zones instantly. They reset on reload; the defaults live in the project settings.</p>
   <div class="row"><button class="btn ghost" id="reset">Reset to defaults</button></div>
-  <h3>Demand measures</h3>${Object.entries(W.demand).map(([k, v]) => slider('wd-' + k, M[k].label, v, 50)).join('')}
-  <h3>Supply-gap measures</h3>${Object.entries(W.supply).map(([k, v]) => slider('ws-' + k, M[k].label + (k === 'months_of_supply' ? ' (no data yet)' : ''), v, 5)).join('')}
-  <h3>Blend</h3>${slider('wx-demand', 'Demand share of screen score', W.screen.demand, 100)}${slider('wx-supply_gap', 'Supply-gap share of screen score', W.screen.supply_gap, 100)}
-  <h3>Gate thresholds (percentile within state)</h3>
-  ${slider('gd-iq', 'Demand: income-qualified household growth at least', G.demand.iq_hh_growth_abs_min_pctile, 100)}
-  ${SUPPLY_TESTS.map(([k, t]) => slider('gs-' + t, 'Supply gap: ' + M[k].label.toLowerCase() + ' at least', G.supply_gap[t], 100)).join('')}
-  ${slider('gs-n', 'Supply gap: tests that must pass (of those with data)', G.supply_gap.require_n_of_3, 3)}`;
+  <h3>${lens === 'luxury' ? 'Luxury' : 'Growth-edge'} lens weights</h3>${Object.entries(w).map(([k, v]) => slider('w-' + k, PART_LABEL[k] + (k === 'nri_risk' ? ' (no data yet)' : ''), Math.abs(v), 50)).join('')}
+  <h3>Gate thresholds</h3>
+  ${lens === 'luxury' ? slider('g-ld', 'Luxury demand: percentile at least', G.luxury_demand.min_pctile, 100) : slider('g-iq', 'Demand: income-qualified household growth percentile at least', G.demand.iq_hh_growth_abs_min_pctile, 100)}
+  ${SUPPLY_TESTS.map(([k, key, lab]) => slider('g-' + key, 'Supply gap: ' + lab + ' percentile at least', G.supply_gap[key], 100)).join('')}
+  ${slider('g-n', 'Supply gap: tests that must pass (of those with data)', G.supply_gap.require_n_of_3, 3)}
+  ${slider('g-dev', 'Buildable: developable acres at least', G.buildable.min_developable_acres, 1000, 25)}`;
 }
 function renderSrc() {
-  const n = meta.notes || {};
-  const pending = Object.values(n).map(v => `<div class="note">${esc(v)}</div>`).join('');
-  return `<h2>How this screen works</h2>
-  <p>Each county gets a <b>demand score</b> (who is moving in and whether they can afford new homes) and a <b>supply gap score</b> (whether building keeps up). Each measure is ranked 0–100 within its state, so the coast doesn't swamp the Upstate. The screen score blends the two, 60% demand and 40% supply gap.</p>
-  <p>The <b>gates</b> are the same tests the tract model will use. Demand: growth in households earning $${(meta.income_qualified_min / 1000) | 0}K or more at the ${G.demand.iq_hh_growth_abs_min_pctile}th percentile or higher, and households growing. Supply gap: at least ${G.supply_gap.require_n_of_3} of the supply tests at the 50th percentile or higher.</p>
-  ${pending}
-  <h3>Sources</h3>
-  <dl class="small">
-  <dt>American Community Survey 5-year estimates</dt><dd>U.S. Census Bureau. ${meta.acs_windows.join(' and ')}. Households, income brackets, median income and value, age. Bulk table files.</dd>
-  <dt>Population estimates, vintage 2025</dt><dd>U.S. Census Bureau. County population and migration, July 2020 to July 2025.</dd>
-  <dt>County-to-county migration</dt><dd>IRS Statistics of Income, filing years 2019–2020 to 2023–2024.</dd>
-  <dt>Building Permits Survey</dt><dd>U.S. Census Bureau, county annual files 2021–2025 (all structure types, imputed totals).</dd>
-  <dt>House Price Index, county (developmental)</dt><dd>Federal Housing Finance Agency, annual through 2025. 21 low-sales counties have no index.</dd>
-  <dt>Redfin Data Center</dt><dd>Months of supply and days on market. Pending download.</dd>
-  <dt>National Risk Index</dt><dd>FEMA, now inside its Resilience Analysis and Planning Tool. Pending download.</dd>
-  <dt>Boundaries and roads</dt><dd>U.S. Census Bureau cartographic boundary files 2024; TIGER/Line 2024 roads; CBSA delineation of July 2023.</dd>
-  </dl>
-  <h3>Limits</h3>
-  <ul class="small">
-  <li>ACS figures are five-year averages with margins of error; small counties are noisy. Low-reliability values are flagged.</li>
-  <li>Income brackets are in nominal dollars, so some of the growth in $100K+ households is inflation. Ranking within each state limits the effect, but the counts overstate real gains.</li>
-  <li>Permits are by issuing jurisdiction and lag construction. New households are estimated from population change.</li>
-  <li>Public data can't show land prices, owner motivation or the lot pipeline. The map narrows the search; it doesn't pick sites.</li>
-  </ul>
-  <p class="small muted">Built ${esc(meta.built)}. Phase ${meta.phase} of 4: county screen.</p>`;
+  const n = tMeta.notes || {}, cov = n.coverage || {};
+  return `<h2>How it works</h2>
+  <p>A tract becomes part of a <b>search zone</b> only where three gates overlap: <b>demand</b> (growth in households earning $${tMeta.income_qualified_min / 1000}K or more, compared against $${fmtN(tMeta.cpi_cutoff)} in 2016–2020 dollars), <b>supply gap</b> (permits, prices and inventory not keeping up) and <b>buildable</b> (100+ acres of developable land, some of it near a sewer plant with spare capacity). Touching tracts that pass form a zone.</p>
+  <p>The <b>growth-edge lens</b> favors jobs within a ${tMeta.commute_minutes}-minute drive, the growth front (low-density, lower-priced tracts next to fast-growing ones), sewer and land. The <b>luxury lens</b> favors shoreline, lakes, clubs and resorts, $1M+ homes and top-tier values, and passes demand on luxury demand instead (higher-income movers, rising $1M+ share, second homes).</p>
+  <p>Every measure is ranked 0–100 within its metro, or within its state for rural tracts, so the coast doesn't swamp the Upstate.</p>
+  ${Object.entries(n).filter(([k, v]) => typeof v === 'string' && /not downloaded|pending/i.test(v)).map(([, v]) => `<div class="note">${esc(v)}</div>`).join('')}
+  ${cov.nfhl_missing && cov.nfhl_missing.length ? `<div class="note">FEMA flood maps missing for ${cov.nfhl_missing.length} counties; flood zones there are not excluded.</div>` : ''}
+  <div class="note">Moratoria come from news and agenda research (Dec 2026); many need confirmation. They're shown, not scored.</div>
+  <h3>Sources</h3><dl class="small">
+  <dt>American Community Survey 5-year</dt><dd>U.S. Census Bureau, 2016–2020 and 2020–2024 bulk table files, with margins of error.</dd>
+  <dt>Population estimates, vintage 2025</dt><dd>U.S. Census Bureau, counties and places.</dd>
+  <dt>Building Permits Survey</dt><dd>U.S. Census Bureau, county and place annual files 2021–2025.</dd>
+  <dt>House Price Index</dt><dd>Federal Housing Finance Agency, annual tract and county indexes (developmental), 2020–2025.</dd>
+  <dt>Zillow Home Value Index</dt><dd>Data from Zillow Research: top-tier ZHVI by ZIP.</dd>
+  <dt>LEHD LODES 2024</dt><dd>U.S. Census Bureau, jobs by workplace block.</dd>
+  <dt>IRS county migration</dt><dd>Statistics of Income, 2019–2020 to 2023–2024.</dd>
+  <dt>National Land Cover Database 2016 and 2021</dt><dd>USGS / MRLC, 30 m.</dd>
+  <dt>National Flood Hazard Layer</dt><dd>FEMA, countywide downloads (Dec 2026).</dd>
+  <dt>National Wetlands Inventory</dt><dd>U.S. Fish and Wildlife Service.</dd>
+  <dt>PAD-US 4.1</dt><dd>USGS Gap Analysis Project, fee and easement lands.</dd>
+  <dt>3DEP elevation</dt><dd>USGS, 1 arc-second, for slope.</dd>
+  <dt>Water system service areas</dt><dd>U.S. EPA, community water systems.</dd>
+  <dt>ECHO discharge monitoring reports</dt><dd>U.S. EPA, municipal plant design and actual flow, FY2025–FY2026.</dd>
+  <dt>Opportunity Zones 1.0</dt><dd>CDFI Fund, designated 2010 tracts mapped to 2020 tracts (half or more of land).</dd>
+  <dt>Boundaries, roads, water</dt><dd>U.S. Census Bureau TIGER/Line and cartographic files 2024; ZCTAs 2020.</dd>
+  <dt>Community locations</dt><dd>OpenStreetMap contributors (ODbL), checked against county boundaries.</dd></dl>
+  <h3>Limits</h3><ul class="small">
+  <li>ACS tract estimates are five-year averages with wide margins; treat them as direction. Low-reliability values are flagged.</li>
+  <li>Sewer access is a proxy (distance to a plant with spare capacity) until real service-area maps are added. Civil engineers are the authority.</li>
+  <li>Permits are by issuing jurisdiction and lag construction. The tract price index is developmental.</li>
+  <li>ZIP-level values are spread to tracts by area, which blurs edges. Jobs in neighboring states aren't counted.</li>
+  <li>Public data can't show land prices, owner motivation or the lot pipeline. The map narrows the search; it doesn't pick sites.</li></ul>`;
 }
 function render() {
+  tabLabels();
   const b = $('#body');
-  b.innerHTML = tab === 'rank' ? renderRank() : tab === 'county' ? renderCounty() : tab === 'tune' ? renderTune() : renderSrc();
-  if (tab === 'rank') wireRank(); if (tab === 'tune') wireTune(); if (tab === 'county') { const z = $('#zoomTo'); if (z) z.onclick = () => zoomTo(byId[sel]); }
+  b.innerHTML = tab === 'list' ? (view === 'tract' ? renderZones() : renderCountyList()) : tab === 'item' ? (view === 'tract' ? renderTract() : renderCounty()) : tab === 'tune' ? renderTune() : renderSrc();
+  if (tab === 'list') wireList(); if (tab === 'tune') wireTune();
+  const zz = $('#zoomZone'); if (zz) zz.onclick = () => { const z = zones.find(z => z.id === zoneOf[sel]); if (z) fit(z.bbox); };
 }
-function wireRank() {
-  $('#q').addEventListener('input', e => { rankF.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); });
-  const more = $('#more'); if (more) more.onclick = () => { shown = 1000; render(); };
-  $('#fState').onchange = e => { rankF.state = e.target.value; rankF.metro = ''; render(); };
-  $('#fMetro').onchange = e => { rankF.metro = e.target.value; render(); };
-  $('#fGates').onchange = e => { rankF.gatesOnly = e.target.checked; render(); };
-  $('#body tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) select(tr.dataset.id, true); });
-  $('#copy').onclick = async () => {
-    const cols = ['rank_all', 'rank_state', 'id', 'name', 'state', 'cbsa_title', 'screen_score', 'demand_score', 'supply_gap_score', 'gate_demand', 'gate_supply_gap', ...Object.keys(M).filter(k => !M[k].score)];
-    const q = v => { const s = v == null ? '' : typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const csv = [cols.join(','), ...filtered().map(c => cols.map(k => q(c[k])).join(','))].join('\n');
-    try { await navigator.clipboard.writeText(csv); $('#copyOut').innerHTML = '<p class="small">Copied ' + filtered().length + ' rows to the clipboard.</p>'; }
+function wireList() {
+  const q = $('#q');
+  q.addEventListener('input', e => { listF.q = e.target.value; const pos = e.target.selectionStart; render(); const q2 = $('#q'); q2.focus(); q2.setSelectionRange(pos, pos); searchHits(); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const h = searchMatches()[0]; if (h) jump(h); } });
+  searchHits();
+  const st = $('#fState'); if (st) st.onchange = e => { listF.state = e.target.value; listF.metro = ''; listF.county = ''; render(); };
+  const mt = $('#fMetro'); if (mt) mt.onchange = e => { listF.metro = e.target.value; listF.county = ''; render(); };
+  const ct = $('#fCounty'); if (ct) ct.onchange = e => { listF.county = e.target.value; render(); };
+  const more = $('#more'); if (more) more.onclick = () => { shown = 5000; render(); };
+  $('#body tbody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    if (view === 'county') return select(tr.dataset.id, true);
+    const z = zones.find(z => z.id === tr.dataset.id); if (!z) return;
+    fit(z.bbox); const best = z.tracts.map(g => tById[g]).sort((a, b) => (lscore(b) ?? 0) - (lscore(a) ?? 0))[0]; sel = best.id; paint(); setTab('item');
+  });
+  const cp = $('#copy'); if (cp) cp.onclick = async () => {
+    const q = v => { const s = v == null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = filteredZones();
+    const csv = ['rank,rank_in_metro,zone,metro,state,score,tracts,households,developable_acres,sewer_access_acres,moratorium,tract_ids', ...rows.map(z => [z.rank_all, z.rank_metro, z.name, z.metro, z.state, z.score, z.tracts.length, z.households, z.developable, z.sewer, z.moratorium.join(' | '), z.tracts.join(' ')].map(q).join(','))].join('\n');
+    try { await navigator.clipboard.writeText(csv); $('#copyOut').innerHTML = `<p class="small">Copied ${rows.length} zones.</p>`; }
     catch { $('#copyOut').innerHTML = '<p class="small">Clipboard blocked here. Select the text below and copy it.</p><textarea readonly></textarea>'; const t = $('#copyOut textarea'); t.value = csv; t.select(); }
   };
 }
+function searchMatches() {
+  const q = listF.q.trim().toLowerCase(); if (q.length < 2) return [];
+  const out = [];
+  if (/^\d{3,5}$/.test(q)) for (const [z, lon, lat] of OV.zips || []) if (z.startsWith(q)) out.push({label: 'ZIP ' + z, lon, lat});
+  for (const p of places) if (p.name.toLowerCase().includes(q)) out.push({label: `${p.name}, ${p.st}`, lon: p.lon, lat: p.lat, z: 11});
+  for (const c of C) if (c.name.toLowerCase().includes(q)) out.push({label: `${c.name}, ${c.state}`, bbox: c.bbox});
+  return out.slice(0, 6);
+}
+function searchHits() { const h = searchMatches(), el = $('#hits'); if (!el) return; el.innerHTML = h.length ? `<div class="row" style="margin-bottom:8px">${h.map((x, i) => `<button class="btn ghost" data-h="${i}" style="padding:4px 8px;font-size:13px">${esc(x.label)}</button>`).join('')}</div>` : ''; el.onclick = e => { const b = e.target.closest('[data-h]'); if (b) jump(h[+b.dataset.h]); }; }
+function jump(h) { if (h.bbox) fit(h.bbox); else map.flyTo({center: [h.lon, h.lat], zoom: h.z || 12, duration: 600}); }
 function wireTune() {
   $('#reset').onclick = () => { resetWeights(); update(); render(); };
   for (const inp of document.querySelectorAll('#body input[type=range]')) inp.addEventListener('input', () => {
-    const [kind, ...rest] = inp.id.split('-'); const key = rest.join('-'), v = +inp.value; $('#' + inp.id + '-o').textContent = v;
-    if (kind === 'wd') W.demand[key] = v; else if (kind === 'ws') W.supply[key] = v; else if (kind === 'wx') W.screen[key] = v;
-    else if (kind === 'gd') G.demand.iq_hh_growth_abs_min_pctile = v; else if (key === 'n') G.supply_gap.require_n_of_3 = v; else G.supply_gap[key] = v;
-    update();
+    const v = +inp.value, id = inp.id; $('#' + id + '-o').textContent = v;
+    if (id.startsWith('w-')) { const k = id.slice(2); W[lens][k] = W[lens][k] < 0 ? -v : v; }
+    else if (id === 'g-ld') G.luxury_demand.min_pctile = v; else if (id === 'g-iq') G.demand.iq_hh_growth_abs_min_pctile = v;
+    else if (id === 'g-n') G.supply_gap.require_n_of_3 = v; else if (id === 'g-dev') G.buildable.min_developable_acres = v;
+    else if (id.startsWith('g-')) G.supply_gap[id.slice(2)] = v;
+    else if (id.startsWith('cd-')) CW.demand[id.slice(3)] = v; else if (id.startsWith('cx-')) CW.screen[id.slice(3)] = v;
+    clearTimeout(wireTune.t); wireTune.t = setTimeout(update, 120);
   });
 }
-function update() { rescore(); paint(); venn(); }
-function zoomTo(c) { if (c && map) map.fitBounds([[c.bbox[0], c.bbox[1]], [c.bbox[2], c.bbox[3]]], {padding: 60, maxZoom: 9.5, duration: 600}); }
+function resetWeights() {
+  W = JSON.parse(JSON.stringify(tMeta.weights)); G = JSON.parse(JSON.stringify(tMeta.gates));
+  const cs = cMeta.county_screen; CW = {demand: {...cs.demand_weights}, supply: {...cs.supply_gap_weights}, screen: {...cs.screen_weights}, riskMax: cs.risk_penalty_max}; CG = JSON.parse(JSON.stringify(cMeta.gates));
+}
+function update() { scoreTracts(); scoreCounties(); paint(); venn(); if (tab === 'list') render(); sub(); }
+function fit(b) { if (map) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 60, maxZoom: 12, duration: 600}); }
 function select(id, zoom) {
-  sel = id; paint(); setTab('county'); if (zoom) zoomTo(byId[id]);
-  if (window.matchMedia('(max-width:860px)').matches) $('#panel').scrollIntoView({behavior: 'smooth', block: 'start'});
+  sel = id; paint(); setTab('item');
+  if (zoom && view === 'county' && cById[id]) fit(cById[id].bbox);
+  if (window.matchMedia('(max-width:900px)').matches) $('#panel').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
+function sub() { $('#sub').textContent = view === 'tract' ? `${zones.length} ${lens === 'luxury' ? 'luxury' : 'growth-edge'} zones · ${T.length.toLocaleString()} tracts in SC and the Charlotte, Atlanta, Savannah and Augusta metros` : `${C.length} counties in GA, NC and SC`; }
 
-// ---------- measure select, hash ----------
+// ---------------- controls ----------------
 function fillMeasures() {
-  const groups = {};
-  for (const [k, m] of Object.entries(M)) (groups[m.group] ||= []).push(`<option value="${k}" ${k === measure ? 'selected' : ''}>${esc(m.label)}</option>`);
-  $('#measure').innerHTML = Object.entries(groups).map(([g, o]) => `<optgroup label="${g}">${o.join('')}</optgroup>`).join('');
+  const opts = view === 'tract'
+    ? [['lens', lens === 'luxury' ? 'Luxury score' : 'Growth-edge score'], ['front', 'Growth front strength'], ...Object.entries(TM).map(([k, m]) => [k, m.label + ' (percentile)'])]
+    : Object.entries(CM).map(([k, m]) => [k, m.label + (m.score ? '' : ' (percentile)')]);
+  if (!opts.some(([k]) => k === measure)) measure = opts[0][0];
+  $('#measure').innerHTML = opts.map(([k, l]) => `<option value="${k}" ${k === measure ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  $('#lgNote').textContent = (view === 'tract' && measure !== 'lens' && measure !== 'front') || (view === 'county' && !CM[measure]?.score) ? 'Percentile within metro (counties: within state). Grey: no data.' : view === 'tract' ? 'Score 0–100. Search-zone tracts solid; others faded. Grey: no data.' : 'Score 0–100.';
 }
-const HASH = {screen: 'screen_score', demand: 'demand_score', supply: 'supply_gap_score'};
-function legend() {
-  const m = M[measure];
-  $('#lgNote').textContent = m.score ? 'Score, 0–100. Grey: no data.' : `Percentile within state. ${m.inv ? 'Darker means lower values: a bigger gap or less risk.' : 'Darker means higher values.'} Grey: no data.`;
+$('#measure').addEventListener('change', e => { measure = e.target.value; fillMeasures(); paint(); });
+for (const id of ['#gD', '#gS', '#gB']) $(id).onchange = gateVis;
+for (const id of ['#oMor', '#oPre', '#oLux', '#oOz', '#oWw']) $(id).onchange = overlays;
+function setView(v) {
+  view = v; vennFilter = null; sel = null; shown = 40; measure = v === 'tract' ? 'lens' : 'screen_score';
+  $('#v-tract').setAttribute('aria-pressed', v === 'tract'); $('#v-county').setAttribute('aria-pressed', v === 'county');
+  $('#lensSeg').hidden = v !== 'tract'; $('#gBchip').hidden = v !== 'tract';
+  fillMeasures(); applyView(); paint(); venn(); render(); sub(); setHash();
 }
-$('#measure').addEventListener('change', e => {
-  measure = e.target.value; legend(); paint();
-  const h = Object.entries(HASH).find(([, v]) => v === measure);
-  try { history.replaceState(null, '', h ? '#' + h[0] : location.pathname + location.search); } catch {}
-});
-$('#gD').onchange = gateVis; $('#gS').onchange = gateVis;
-function fromHash() { const h = location.hash.slice(1); if (HASH[h]) { measure = HASH[h]; fillMeasures(); legend(); paint(); } }
+function setLens(l) { lens = l; $('#l-growth_edge').setAttribute('aria-pressed', l === 'growth_edge'); $('#l-luxury').setAttribute('aria-pressed', l === 'luxury'); vennFilter = null; buildZones(); fillMeasures(); paint(); venn(); render(); sub(); setHash(); }
+$('#v-tract').onclick = () => setView('tract'); $('#v-county').onclick = () => setView('county');
+$('#l-growth_edge').onclick = () => setLens('growth_edge'); $('#l-luxury').onclick = () => setLens('luxury');
+function setHash() { const h = view === 'county' ? 'counties' : lens === 'luxury' ? 'luxury' : 'growth'; try { history.replaceState(null, '', '#' + h); } catch {} }
+function fromHash() { const h = location.hash.slice(1); if (h === 'counties') setView('county'); else if (h === 'luxury') { if (view !== 'tract') setView('tract'); setLens('luxury'); } else if (h === 'growth') { if (view !== 'tract') setView('tract'); setLens('growth_edge'); } }
 window.addEventListener('hashchange', fromHash);
 new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-// ---------- boot ----------
-Promise.all(['data/geo.json', 'data/counties.json', 'data/places.json', 'data/meta.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
-  .then(([geo, counties, pl, mt]) => {
-    C = counties; places = pl; meta = mt; for (const c of C) byId[c.id] = c;
-    resetWeights(); rescore();
-    fillMeasures(); fromHash(); legend(); venn(); render(); initMap(geo);
+// ---------------- boot ----------------
+const files = ['data/geo.json', 'data/counties.json', 'data/places.json', 'data/meta.json', 'data/tracts_geo.json', 'data/tracts.json', 'data/tracts_meta.json', 'data/overlays.json'];
+Promise.all(files.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
+  .then(([geo, counties, pl, cm, tgeo, tracts, tm, ov]) => {
+    C = counties; places = pl; cMeta = cm; tMeta = tm; OV = ov;
+    T = tracts.rows.map(r => Object.fromEntries(tracts.cols.map((c, i) => [c, r[i]])));
+    for (const c of C) cById[c.id] = c; for (const t of T) tById[t.id] = t;
+    resetWeights(); scoreTracts(); scoreCounties();
+    fillMeasures(); venn(); render(); sub(); initMap(geo, tgeo); fromHash();
   })
   .catch(err => { $('#body').innerHTML = `<div class="note">Could not load the map data (${esc(err.message)}).</div>`; });
 }

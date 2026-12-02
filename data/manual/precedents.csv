@@ -1,10 +1,16 @@
 name,city,county,state,type,launch_year,lat,lon,source_url,verification
-Trilith,Fayetteville,Fayette County,GA,master-planned community,,,,,unverified: geocode and launch year pending
-Nexton,Summerville,Berkeley County,SC,master-planned community,,,,,unverified: geocode and launch year pending
-Palmetto Bluff,Bluffton,Beaufort County,SC,luxury resort community,,,,,unverified: geocode and launch year pending
-Kiawah River,Johns Island,Charleston County,SC,luxury community,,,,,unverified: geocode and launch year pending
-Latitude Margaritaville Hilton Head,Hardeeville,Jasper County,SC,active-adult community,,,,,unverified: geocode and launch year pending
-Heron Pointe,Hardeeville,Jasper County,SC,master-planned community,,,,,unverified: geocode and launch year pending
-The Bower,Hardeeville,Jasper County,SC,master-planned community,,,,,unverified: geocode and launch year pending
-Verdae,Greenville,Greenville County,SC,master-planned community,,,,,unverified: geocode and launch year pending
-The Cliffs (one row per community),,,SC,luxury club community,,,,,unverified: list the individual communities in Upstate SC and western NC before use
+Trilith,Fayetteville,Fayette County,GA,master-planned community,,33.47241,-84.51388,https://www.openstreetmap.org/way/554591806,"located 2026-12-02 via OpenStreetMap (commercial: Trilith); inside Fayette County, GA"
+Nexton,Summerville,Berkeley County,SC,master-planned community,,33.05107,-80.14999,https://www.openstreetmap.org/node/14371637086,"located 2026-12-02 via OpenStreetMap (suburb: Nexton); inside Berkeley County, SC"
+Palmetto Bluff,Bluffton,Beaufort County,SC,luxury resort community,,32.20798,-80.88428,https://www.openstreetmap.org/node/154178961,"located 2026-12-02 via OpenStreetMap (hamlet: Palmetto Bluff); inside Beaufort County, SC"
+Kiawah River,Johns Island,Charleston County,SC,luxury community,,32.62656,-80.12365,https://www.openstreetmap.org/node/11590365958,"located 2026-12-02 via OpenStreetMap (neighbourhood: Kiawah River); inside Charleston County, SC"
+Latitude Margaritaville Hilton Head,Hardeeville,Jasper County,SC,active-adult community,,,,,"unverified: no OpenStreetMap match inside Jasper County, SC"
+Heron Pointe,Hardeeville,Jasper County,SC,master-planned community,,,,,"unverified: no OpenStreetMap match inside Jasper County, SC"
+The Bower,Hardeeville,Jasper County,SC,master-planned community,,,,,"unverified: no OpenStreetMap match inside Jasper County, SC"
+Verdae,Greenville,Greenville County,SC,master-planned community,,34.82608,-82.31563,https://www.openstreetmap.org/relation/7525205,"located 2026-12-02 via OpenStreetMap (neighbourhood: Cascades Verdae); inside Greenville County, SC"
+The Cliffs at Glassy,,Greenville County,SC,luxury club community,,35.14253,-82.33323,https://www.openstreetmap.org/way/12406305,"located (approximate: OpenStreetMap feature named differently; review) 2026-12-02 via OpenStreetMap (residential: The Cliffs Parkway); inside Greenville County, SC"
+The Cliffs Valley,,,SC,luxury club community,,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Mountain Park,,,SC,luxury club community,,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Vineyards,,,SC,luxury club community,,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Falls,,,SC,luxury club community,,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Springs,,,SC,luxury club community,,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Walnut Cove,,,NC,luxury club community,,,,,unverified: no OpenStreetMap match inside NC

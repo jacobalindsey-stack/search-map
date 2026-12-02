@@ -13,7 +13,8 @@ A screening map for single-family land in Georgia, South Carolina and North Caro
 ## Commands
 - `make fetch` (`PHASE=2 make fetch` for later sources): download and checksum. Cached files are skipped; `uv run python -m pipeline.fetch --only <key> --force` re-downloads one source. Exit code 2 means only hand downloads are missing.
 - `make test`: unit tests (`uv run pytest -q`).
-- `make build`, `make score`, `make web`, `make artifact`: arrive in Phase 1.
+- `make build`, `make score`, `make web`, `make artifact`: county screen and tract model (see Makefile). `make serve` runs the dev app.
+- Slow steps: `pipeline.metrics.constraints` (30 m raster, about 15–30 minutes) and `pipeline.metrics.wwtp` (first run streams about 20 GB of discharge reports; later runs use `data/interim/dmr_monthly_flows.csv`).
 - Python via `uv` (`uv sync`); Node only for `mapshaper` (pinned in `package.json`).
 
 ## Data layout
@@ -32,4 +33,8 @@ A screening map for single-family land in Georgia, South Carolina and North Caro
 - Dec 1, 2026: ACS comes from bulk table-based summary files, not the Census API, which refuses keyless requests from this workspace. The 2016–2020 files are in Census's "prototype" folder (same estimates, newer layout).
 - Dec 1, 2026: FHFA files moved to `/hpi/download/annual/`.
 - Dec 1, 2026: The FEMA National Risk Index standalone site is retired (redirects to RAPT on fema.gov), so NRI is a hand download. Redfin is also a hand download (its file server refuses scripts).
+- Dec 2, 2026: Income-qualified growth compares in constant dollars (CPI-U deflated cutoff for the start window), approved.
+- Dec 2, 2026: The luxury lens passes Gate 1 on luxury demand (county mover income ratio, $1M+ share change, seasonal share), approved.
+- Dec 2, 2026: Moratoria are researched by hand into `data/manual/jurisdictions.csv`, shown on the map and flagged on zones, not scored. Making them a hard gate needs approval.
+- Dec 2, 2026: Annual NLCD and PAD-US file downloads sit behind a login-gated USGS file manager; use NLCD 2016/2021 via MRLC's coverage service and PAD-US via the USGS map service instead. Don't reverse-engineer the file manager.
 - Dec 1, 2026: Network access for this workspace runs through the "search-map (public data hosts)" cloud environment; add hosts there, not by workarounds.

@@ -192,6 +192,12 @@ def fetch_source(src: Source, force: bool = False) -> list[Result]:
         if not force and is_cached(manifest, dest):
             out.append(Result(src.key, spec.filename, "cached"))
             continue
+        if not force and dest.exists() and rel(dest) not in manifest:
+            # A complete file from a parallel or interrupted run (downloads land via .part, so it is whole).
+            record(manifest, dest, spec.url, {"adopted": True})
+            save_manifest(manifest)
+            out.append(Result(src.key, spec.filename, "recorded"))
+            continue
         try:
             meta = download(spec.url, dest, spec.validate)
         except FetchError as e:

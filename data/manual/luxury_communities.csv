@@ -1,21 +1,27 @@
 name,state,type,lat,lon,source_url,verification
-Kiawah Island,SC,island,,,,unverified
-Seabrook Island,SC,island,,,,unverified
-Daniel Island,SC,island,,,,unverified
-Wild Dunes,SC,resort,,,,unverified
-Palmetto Bluff,SC,resort,,,,unverified
-Sea Pines,SC,resort,,,,unverified
-Spring Island,SC,club,,,,unverified
-Callawassie Island,SC,club,,,,unverified
-Belfair,SC,club,,,,unverified
-Berkeley Hall,SC,club,,,,unverified
-Colleton River,SC,club,,,,unverified
-Dataw Island,SC,club,,,,unverified
-Fripp Island,SC,island,,,,unverified
-DeBordieu,SC,club,,,,unverified
-The Reserve at Lake Keowee,SC,lake,,,,unverified
-The Cliffs (one row per community),SC,club,,,,unverified: list individual communities
-Reynolds Lake Oconee,GA,lake,,,,unverified
-The Landings,GA,club,,,,unverified
-Sea Island,GA,resort,,,,unverified
-Ford Field and River Club,GA,club,,,,unverified
+Kiawah Island,SC,island,32.60824,-80.08482,https://www.openstreetmap.org/relation/192160,"located 2026-12-02 via OpenStreetMap (administrative: Kiawah Island); inside Charleston County, SC"
+Seabrook Island,SC,island,32.57713,-80.17065,https://www.openstreetmap.org/relation/193347,"located 2026-12-02 via OpenStreetMap (administrative: Seabrook Island); inside Charleston County, SC"
+Daniel Island,SC,island,32.85834,-79.91265,https://www.openstreetmap.org/node/10783485335,"located 2026-12-02 via OpenStreetMap (suburb: Daniel Island); inside Berkeley County, SC"
+Wild Dunes,SC,resort,32.80465,-79.73843,https://www.openstreetmap.org/node/11590454161,"located 2026-12-02 via OpenStreetMap (hamlet: Wild Dunes); inside Charleston County, SC"
+Palmetto Bluff,SC,resort,32.20798,-80.88428,https://www.openstreetmap.org/node/154178961,"located 2026-12-02 via OpenStreetMap (hamlet: Palmetto Bluff); inside Beaufort County, SC"
+Sea Pines,SC,resort,32.13354,-80.79483,https://www.openstreetmap.org/node/154367075,"located 2026-12-02 via OpenStreetMap (village: Sea Pines); inside Beaufort County, SC"
+Spring Island,SC,club,32.33048,-80.82511,https://www.openstreetmap.org/node/357089844,"located 2026-12-02 via OpenStreetMap (island: Spring Island); inside Beaufort County, SC"
+Callawassie Island,SC,club,32.32659,-80.85566,https://www.openstreetmap.org/node/357116890,"located 2026-12-02 via OpenStreetMap (island: Callawassie Island); inside Beaufort County, SC"
+Belfair,SC,club,32.28743,-80.8552,https://www.openstreetmap.org/way/982977711,"located 2026-12-02 via OpenStreetMap (golf_course: Belfair); inside Beaufort County, SC"
+Berkeley Hall,SC,club,32.296,-80.90848,https://www.openstreetmap.org/way/339570355,"located 2026-12-02 via OpenStreetMap (residential: Berkeley Hall Boulevard); inside Beaufort County, SC"
+Colleton River,SC,club,32.27499,-80.80267,https://www.openstreetmap.org/relation/16165981,"located 2026-12-02 via OpenStreetMap (neighbourhood: Colleton River Club); inside Beaufort County, SC"
+Dataw Island,SC,club,32.4502,-80.57725,https://www.openstreetmap.org/way/1028841014,"located 2026-12-02 via OpenStreetMap (marina: Dataw Island Marina); inside Beaufort County, SC"
+Fripp Island,SC,island,32.32397,-80.47122,https://www.openstreetmap.org/relation/18232023,"located 2026-12-02 via OpenStreetMap (island: Fripp Island); inside Beaufort County, SC"
+DeBordieu,SC,club,33.36906,-79.15171,https://www.openstreetmap.org/node/158424786,"located 2026-12-02 via OpenStreetMap (village: DeBordieu Colony); inside Georgetown County, SC"
+The Reserve at Lake Keowee,SC,lake,,,,unverified: no OpenStreetMap match inside SC
+Reynolds Lake Oconee,GA,lake,33.44704,-83.22774,https://www.openstreetmap.org/way/338986381,"located (approximate: OpenStreetMap feature named differently; review) 2026-12-02 via OpenStreetMap (residential: Reynolds Parkway); inside Greene County, GA"
+The Landings,GA,club,31.94466,-81.02428,https://www.openstreetmap.org/node/154399509,"located 2026-12-02 via OpenStreetMap (hamlet: The Landings); inside Chatham County, GA"
+Sea Island,GA,resort,31.20023,-81.33315,https://www.openstreetmap.org/node/358703194,"located 2026-12-02 via OpenStreetMap (island: Sea Island); inside Glynn County, GA"
+Ford Field and River Club,GA,club,,,,unverified: no OpenStreetMap match inside GA
+The Cliffs at Glassy,SC,club,35.14253,-82.33323,https://www.openstreetmap.org/way/12406305,"located (approximate: OpenStreetMap feature named differently; review) 2026-12-02 via OpenStreetMap (residential: The Cliffs Parkway); inside Greenville County, SC"
+The Cliffs Valley,SC,club,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Mountain Park,SC,club,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Vineyards,SC,club,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Falls,SC,club,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Keowee Springs,SC,club,,,,unverified: no OpenStreetMap match inside SC
+The Cliffs at Walnut Cove,NC,club,,,,unverified: no OpenStreetMap match inside NC

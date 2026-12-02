@@ -10,6 +10,11 @@ import pandas as pd
 from pipeline.score.normalize import percentile, weighted_mean
 from pipeline.settings import path, settings
 
+
+def ordinal(n: float) -> str:
+    n = int(round(n))
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
 INVERTED = {"permits_per_new_hh", "months_of_supply", "dom", "nri_risk"}
 SUPPLY_TESTS = {  # measure -> gate threshold setting
     "permits_per_new_hh": "permits_per_new_hh_min_pctile",
@@ -50,7 +55,7 @@ def score(m: pd.DataFrame) -> pd.DataFrame:
     out["gate_demand"] = iq_ok & hh_ok
     out["gate_demand_reason"] = [
         "; ".join(r for r in (
-            None if a else f"income-qualified household growth at the {p:.0f}th percentile (needs {d['iq_hh_growth_abs_min_pctile']})",
+            None if a else f"income-qualified household growth at the {ordinal(p)} percentile (needs {d['iq_hh_growth_abs_min_pctile']})",
             None if b else "households did not grow") if r) or "passes"
         for a, b, p in zip(iq_ok, pd.Series(hh_ok, index=m.index), pct("iq_hh_growth_abs"))]
 
@@ -65,7 +70,7 @@ def score(m: pd.DataFrame) -> pd.DataFrame:
             if pd.isna(p[g]):
                 reasons[g].append(f"{c.replace('_', ' ')}: no data")
             elif not ok[g]:
-                reasons[g].append(f"{c.replace('_', ' ')} at the {p[g]:.0f}th percentile (needs {s[key]})")
+                reasons[g].append(f"{c.replace('_', ' ')} at the {ordinal(p[g])} percentile (needs {s[key]})")
     need = avail.clip(upper=s["require_n_of_3"])
     out["supply_tests_passed"] = passed
     out["supply_tests_available"] = avail

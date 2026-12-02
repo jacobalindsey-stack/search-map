@@ -130,7 +130,35 @@ Retrieval date for all automatic downloads below: December 1, 2026.
   - B01001: 20–25 and 44–49 are 65 and over
   - B25004: 6 is seasonal or occasional use
 
-## Phase 2+ sources (planned; checked only where noted)
+## Phase 2 sources (tract model)
+
+Retrieved December 2, 2026 unless noted. Exact files, sizes and checksums: `docs/raw_files.csv`.
+
+| Key | Source and publisher | Where | Vintage | Geography | Use and caveats |
+|---|---|---|---|---|---|
+| `tracts` | TIGER/Line tracts; cartographic tracts; 2020-to-2010 tract relationship file. U.S. Census Bureau | `www2.census.gov/geo/tiger/TIGER2024/TRACT/`, `GENZ2024/shp/`, `geo/docs/maps-data/data/rel2020/tract/` | 2024 files (2020 tracts) | Tract | 3,625 tracts in scope (SC plus the Charlotte, Atlanta, Savannah and Augusta metros) |
+| `zcta` | ZIP Code Tabulation Areas, cartographic. U.S. Census Bureau | `GENZ2020/shp/cb_2020_us_zcta520_500k.zip` | 2020 | ZCTA | Spreads ZIP-level values to tracts by area |
+| `water` | TIGER/Line coastline and area water. U.S. Census Bureau | `TIGER2024/COASTLINE/`, `TIGER2024/AREAWATER/` (one file per scope county) | 2024 | Line, polygon | Shoreline = coastline plus bay, estuary, sound and ocean polygons (MTFCC H2051, H2053); lakes = H2030 and H2040 merged, 1,000+ acres |
+| `bps_place` | Building Permits Survey, place annual files, South Region. U.S. Census Bureau | `econ/bps/Place/South%20Region/so<year>a.txt` | 2020–2025 | Permit-issuing place; place code 99990 = county unincorporated, 00000 = countywide issuer | Units = 1, 2, 3–4 and 5+ unit columns. Charlotte's permits are issued by Mecklenburg County, so its tracts share the county value |
+| `fhfa_tract` | House Price Index, annual, tract (developmental). FHFA | `www.fhfa.gov/hpi/download/annual/hpi_at_tract.csv` | through 2025 | Tract | 2020–2025 change; 3,589 of 3,625 scope tracts have values |
+| `lodes` | LEHD LODES8 workplace area characteristics (all jobs, C000) and block crosswalk. U.S. Census Bureau | `lehd.ces.census.gov/data/lodes/LODES8/<st>/` | 2024 | Block | Jobs within a straight-line radius (40 mph, 1.3 circuity). GA, NC and SC jobs only |
+| `zillow` | Zillow Home Value Index, ZIP, top tier (0.67–1.0) and middle tier. Zillow Research | `files.zillowstatic.com/research/public_csvs/zhvi/` | monthly, latest month | ZIP | Attribution: "Data from Zillow Research" |
+| `cpi` | CPI-U, all items, not seasonally adjusted (CPIAUCNS). U.S. BLS, via FRED | `fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS` | monthly | US | 2020 to 2024 annual averages: ratio 1.212, so $100K in 2020–2024 dollars = about $82,500 in 2016–2020 dollars. Census's own ACS adjustment uses a closely related CPI series, so figures can differ slightly |
+| `oz` | Designated Qualified Opportunity Zones (OZ 1.0). CDFI Fund | `www.cdfifund.gov/system/files/documents/opportunity-zones=8764.-9-10-2019.zip` | Dec 2018 list | 2010 tract | Mapped to 2020 tracts where designated 2010 tracts cover half or more of the land. OZ 2.0 nominations are not yet in a public file |
+| `nwi` | National Wetlands Inventory, state geodatabases. U.S. Fish and Wildlife Service | `documentst.ecosphere.fws.gov/wetlands/data/State-Downloads/` | current download | Polygon | All wetland and deepwater types treated as a hard constraint |
+| `echo` | ECHO NPDES downloads: permits, facilities, discharge monitoring reports FY2025 and FY2026. U.S. EPA | `echo.epa.gov/files/echodownloads/` | data through Sept 2026 | Facility | Municipal plants (POTW). Design flow from permits; actual = monthly-average effluent flow (parameter 50050), summed over outfalls, averaged over 24 months. Plants reporting flow above twice design are treated as unit errors (headroom unknown) |
+| `padus` | PAD-US 4.1, protection mechanism category layer. USGS Gap Analysis Project | `services.arcgis.com/v01gqwM5QqNysAAi/.../Protection_Mechanism_Category_PADUS/FeatureServer/0` (USGS-hosted service) | 4.1 (2025) | Polygon | Fee and easement lands. The PAD-US file download sits behind a login-gated USGS file manager, so the public map service is used |
+| `cws` | Public water system service areas (community water systems). U.S. EPA | `services.arcgis.com/cJ9YHowT8TU7DUyn/.../Water_System_Boundaries/FeatureServer/0` | updated May 2026 | Polygon | Some boundaries are modeled, not utility-supplied (see `Model_Method`) |
+| `nlcd` | National Land Cover Database 2016 and 2021, CONUS. USGS / MRLC | WCS GetCoverage at `www.mrlc.gov/geoserver/mrlc_download/wcs`, coverages `NLCD_2016_Land_Cover_L48` and `NLCD_2021_Land_Cover_L48`, 60 km tiles | 2016, 2021 | 30 m raster | Annual NLCD (through 2025) is only downloadable through a login-gated file manager, so the 2016 and 2021 editions are used. New developed land = developed in 2021 (classes 21–24), not in 2016 |
+| `dem` | 3DEP 1 arc-second elevation tiles. USGS | `prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/` | current | about 30 m | Slope over 15% excluded. Three all-ocean tiles don't exist (expected) |
+| `nfhl` | National Flood Hazard Layer, countywide downloads. FEMA | `msc.fema.gov/portal/downloadProduct?productID=NFHL_<county>C` | effective dates vary by county (late 2026) | Polygon | Zones A, AE, AH, AO, V, VE (floodways sit inside AE). Counties with no countywide product are listed in `data/interim/constraint_coverage.json` |
+| `geocode` | Community locations. OpenStreetMap contributors via Nominatim (ODbL) | `nominatim.openstreetmap.org` | Dec 2, 2026 | Point | Accepted only inside the expected county or state; responses cached |
+
+## Hand-maintained inputs
+- `data/manual/precedents.csv`, `luxury_communities.csv`: located with OpenStreetMap where possible; the rest stay unverified.
+- `data/manual/jurisdictions.csv`: moratoria from news and agenda research (Dec 2, 2026). Each row carries a source, a status and a verification note; most need confirmation from the jurisdiction.
+
+## Earlier planning notes (superseded by the table above)
 | Source | Starting point | Status |
 |---|---|---|
 | FHFA HPI, tract (developmental) | https://www.fhfa.gov/hpi/download/annual/hpi_at_tract.csv | Verified Dec 1; fields `tract, state_abbr, year, annual_change, hpi, hpi1990, hpi2000` |

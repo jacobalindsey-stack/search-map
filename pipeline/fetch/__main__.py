@@ -41,13 +41,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{src.name} [{src.key}]")
         for r in fetch_source(src, a.force):
             print(f"  {r.status:<10} {r.file}" + (f"  ({r.detail})" if r.detail and r.status != "missing" else ""))
+            if r.status == "unavailable":
+                print(f"             {r.detail}")
             if r.status == "missing":
                 print(f"             {r.detail}")
             failed += r.status == "failed"
             missing += r.status == "missing"
 
     write_file_list()
-    print(f"\nSummary: {failed} failed, {missing} waiting on a hand download.")
+    print(f"\nSummary: {failed} failed, {missing} waiting on a hand download (unavailable pieces are listed above).")
     return 1 if failed else (2 if missing else 0)
 
 
